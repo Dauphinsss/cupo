@@ -14,16 +14,34 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/outfit": "^5.3.1",
+    "@fontsource/special-gothic": "^5.3.1",
+    "csv-parse": "^7.0.3",
+    "drizzle-orm": "^0.45.4",
+    "idb": "^8.0.4",
     "katex": "^0.19.1",
     "next": "^16.5.3",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.32",
+    "server-only": "^0.0.1",
+    "write-excel-file": "^4.1.23",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2"
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

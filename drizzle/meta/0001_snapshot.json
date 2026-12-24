@@ -1,0 +1,1482 @@
+{
+  "id": "b74749dc-16ae-4040-8fbd-824c71fdc3e2",
+  "prevId": "7325b2a5-f5e6-422d-a189-d0b71ce31f1d",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.facultades": {
+      "name": "facultades",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "minutos": {
+          "name": "minutos",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "puntos_correcta": {
+          "name": "puntos_correcta",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "puntos_incorrecta": {
+          "name": "puntos_incorrecta",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "plan": {
+          "name": "plan",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "facultades_instituto_id_institutos_id_fk": {
+          "name": "facultades_instituto_id_institutos_id_fk",
+          "tableFrom": "facultades",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "facultades_por_instituto": {
+          "name": "facultades_por_instituto",
+          "columns": [
+            "instituto_id",
+            "nombre"
+          ],
+          "nullsNotDistinct": false
+        },
+        "facultades_ref": {
+          "name": "facultades_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.imagenes": {
+      "name": "imagenes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "imagenes_instituto_id_institutos_id_fk": {
+          "name": "imagenes_instituto_id_institutos_id_fk",
+          "tableFrom": "imagenes",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "imagenes_ref": {
+          "name": "imagenes_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.institutos": {
+      "name": "institutos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color": {
+          "name": "color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "institutos_slug_unique": {
+          "name": "institutos_slug_unique",
+          "columns": [
+            "slug"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "ver_nombre_y_color": {
+          "name": "ver_nombre_y_color",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "true"
+        },
+        "cambiar_el_propio": {
+          "name": "cambiar_el_propio",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.intentos": {
+      "name": "intentos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "simulacro_id": {
+          "name": "simulacro_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alumno_id": {
+          "name": "alumno_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "semilla": {
+          "name": "semilla",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inicio": {
+          "name": "inicio",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "limite": {
+          "name": "limite",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visto": {
+          "name": "visto",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "respondidas": {
+          "name": "respondidas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "entregado": {
+          "name": "entregado",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tarde": {
+          "name": "tarde",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "correctas": {
+          "name": "correctas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "incorrectas": {
+          "name": "incorrectas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "puntaje": {
+          "name": "puntaje",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "intentos_por_alumno": {
+          "name": "intentos_por_alumno",
+          "columns": [
+            {
+              "expression": "alumno_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "intentos_abiertos": {
+          "name": "intentos_abiertos",
+          "columns": [
+            {
+              "expression": "limite",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "entregado is null",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "intentos_instituto_id_institutos_id_fk": {
+          "name": "intentos_instituto_id_institutos_id_fk",
+          "tableFrom": "intentos",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "intentos_simulacro": {
+          "name": "intentos_simulacro",
+          "tableFrom": "intentos",
+          "columnsFrom": [
+            "instituto_id",
+            "simulacro_id"
+          ],
+          "tableTo": "simulacros",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "intentos_alumno": {
+          "name": "intentos_alumno",
+          "tableFrom": "intentos",
+          "columnsFrom": [
+            "instituto_id",
+            "alumno_id"
+          ],
+          "tableTo": "usuarios",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "intentos_unicos": {
+          "name": "intentos_unicos",
+          "columns": [
+            "simulacro_id",
+            "alumno_id",
+            "numero"
+          ],
+          "nullsNotDistinct": false
+        },
+        "intentos_ref": {
+          "name": "intentos_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.materias": {
+      "name": "materias",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "materias_instituto_id_institutos_id_fk": {
+          "name": "materias_instituto_id_institutos_id_fk",
+          "tableFrom": "materias",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "materias_por_instituto": {
+          "name": "materias_por_instituto",
+          "columns": [
+            "instituto_id",
+            "nombre"
+          ],
+          "nullsNotDistinct": false
+        },
+        "materias_ref": {
+          "name": "materias_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.preguntas": {
+      "name": "preguntas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tema_id": {
+          "name": "tema_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enunciado": {
+          "name": "enunciado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "imagen_id": {
+          "name": "imagen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "opciones": {
+          "name": "opciones",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "correcta": {
+          "name": "correcta",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "explicacion": {
+          "name": "explicacion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "activa": {
+          "name": "activa",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "preguntas_por_tema": {
+          "name": "preguntas_por_tema",
+          "columns": [
+            {
+              "expression": "tema_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "preguntas_instituto_id_institutos_id_fk": {
+          "name": "preguntas_instituto_id_institutos_id_fk",
+          "tableFrom": "preguntas",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "preguntas_tema": {
+          "name": "preguntas_tema",
+          "tableFrom": "preguntas",
+          "columnsFrom": [
+            "instituto_id",
+            "tema_id"
+          ],
+          "tableTo": "temas",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "preguntas_imagen": {
+          "name": "preguntas_imagen",
+          "tableFrom": "preguntas",
+          "columnsFrom": [
+            "instituto_id",
+            "imagen_id"
+          ],
+          "tableTo": "imagenes",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "preguntas_codigo": {
+          "name": "preguntas_codigo",
+          "columns": [
+            "instituto_id",
+            "codigo"
+          ],
+          "nullsNotDistinct": false
+        },
+        "preguntas_ref": {
+          "name": "preguntas_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.repasos": {
+      "name": "repasos",
+      "schema": "",
+      "columns": {
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alumno_id": {
+          "name": "alumno_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pregunta_id": {
+          "name": "pregunta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "escalon": {
+          "name": "escalon",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "toca": {
+          "name": "toca",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "repasos_instituto_id_institutos_id_fk": {
+          "name": "repasos_instituto_id_institutos_id_fk",
+          "tableFrom": "repasos",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "repasos_alumno": {
+          "name": "repasos_alumno",
+          "tableFrom": "repasos",
+          "columnsFrom": [
+            "instituto_id",
+            "alumno_id"
+          ],
+          "tableTo": "usuarios",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "repasos_pregunta": {
+          "name": "repasos_pregunta",
+          "tableFrom": "repasos",
+          "columnsFrom": [
+            "instituto_id",
+            "pregunta_id"
+          ],
+          "tableTo": "preguntas",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "repasos_alumno_id_pregunta_id_pk": {
+          "name": "repasos_alumno_id_pregunta_id_pk",
+          "columns": [
+            "alumno_id",
+            "pregunta_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.respuestas": {
+      "name": "respuestas",
+      "schema": "",
+      "columns": {
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "intento_id": {
+          "name": "intento_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pregunta_id": {
+          "name": "pregunta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opcion": {
+          "name": "opcion",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "marcada": {
+          "name": "marcada",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "tiempo_ms": {
+          "name": "tiempo_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "secuencia": {
+          "name": "secuencia",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "respuestas_instituto_id_institutos_id_fk": {
+          "name": "respuestas_instituto_id_institutos_id_fk",
+          "tableFrom": "respuestas",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "respuestas_intento": {
+          "name": "respuestas_intento",
+          "tableFrom": "respuestas",
+          "columnsFrom": [
+            "instituto_id",
+            "intento_id"
+          ],
+          "tableTo": "intentos",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "respuestas_pregunta": {
+          "name": "respuestas_pregunta",
+          "tableFrom": "respuestas",
+          "columnsFrom": [
+            "instituto_id",
+            "pregunta_id"
+          ],
+          "tableTo": "preguntas",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "respuestas_intento_id_pregunta_id_pk": {
+          "name": "respuestas_intento_id_pregunta_id_pk",
+          "columns": [
+            "intento_id",
+            "pregunta_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sesiones": {
+      "name": "sesiones",
+      "schema": "",
+      "columns": {
+        "huella": {
+          "name": "huella",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vence": {
+          "name": "vence",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sesiones_instituto_id_institutos_id_fk": {
+          "name": "sesiones_instituto_id_institutos_id_fk",
+          "tableFrom": "sesiones",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "sesiones_usuario": {
+          "name": "sesiones_usuario",
+          "tableFrom": "sesiones",
+          "columnsFrom": [
+            "instituto_id",
+            "usuario_id"
+          ],
+          "tableTo": "usuarios",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.simulacro_preguntas": {
+      "name": "simulacro_preguntas",
+      "schema": "",
+      "columns": {
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "simulacro_id": {
+          "name": "simulacro_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pregunta_id": {
+          "name": "pregunta_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orden": {
+          "name": "orden",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "simulacro_preguntas_instituto_id_institutos_id_fk": {
+          "name": "simulacro_preguntas_instituto_id_institutos_id_fk",
+          "tableFrom": "simulacro_preguntas",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "sp_simulacro": {
+          "name": "sp_simulacro",
+          "tableFrom": "simulacro_preguntas",
+          "columnsFrom": [
+            "instituto_id",
+            "simulacro_id"
+          ],
+          "tableTo": "simulacros",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "sp_pregunta": {
+          "name": "sp_pregunta",
+          "tableFrom": "simulacro_preguntas",
+          "columnsFrom": [
+            "instituto_id",
+            "pregunta_id"
+          ],
+          "tableTo": "preguntas",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "simulacro_preguntas_simulacro_id_pregunta_id_pk": {
+          "name": "simulacro_preguntas_simulacro_id_pregunta_id_pk",
+          "columns": [
+            "simulacro_id",
+            "pregunta_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.simulacros": {
+      "name": "simulacros",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "facultad_id": {
+          "name": "facultad_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modo": {
+          "name": "modo",
+          "type": "modo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "abre": {
+          "name": "abre",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cierra": {
+          "name": "cierra",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "minutos": {
+          "name": "minutos",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "puntos_correcta": {
+          "name": "puntos_correcta",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "puntos_incorrecta": {
+          "name": "puntos_incorrecta",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mezclar": {
+          "name": "mezclar",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "simulacros_instituto_id_institutos_id_fk": {
+          "name": "simulacros_instituto_id_institutos_id_fk",
+          "tableFrom": "simulacros",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "simulacros_facultad": {
+          "name": "simulacros_facultad",
+          "tableFrom": "simulacros",
+          "columnsFrom": [
+            "instituto_id",
+            "facultad_id"
+          ],
+          "tableTo": "facultades",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "simulacros_ref": {
+          "name": "simulacros_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.temas": {
+      "name": "temas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "materia_id": {
+          "name": "materia_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "temas_instituto_id_institutos_id_fk": {
+          "name": "temas_instituto_id_institutos_id_fk",
+          "tableFrom": "temas",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "temas_materia": {
+          "name": "temas_materia",
+          "tableFrom": "temas",
+          "columnsFrom": [
+            "instituto_id",
+            "materia_id"
+          ],
+          "tableTo": "materias",
+          "columnsTo": [
+            "instituto_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "temas_por_materia": {
+          "name": "temas_por_materia",
+          "columns": [
+            "instituto_id",
+            "materia_id",
+            "nombre"
+          ],
+          "nullsNotDistinct": false
+        },
+        "temas_ref": {
+          "name": "temas_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.usuarios": {
+      "name": "usuarios",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "instituto_id": {
+          "name": "instituto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rol": {
+          "name": "rol",
+          "type": "rol",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "usuario": {
+          "name": "usuario",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apodo": {
+          "name": "apodo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clave": {
+          "name": "clave",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invitado": {
+          "name": "invitado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "creado": {
+          "name": "creado",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "usuarios_instituto_id_institutos_id_fk": {
+          "name": "usuarios_instituto_id_institutos_id_fk",
+          "tableFrom": "usuarios",
+          "columnsFrom": [
+            "instituto_id"
+          ],
+          "tableTo": "institutos",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "usuarios_por_instituto": {
+          "name": "usuarios_por_instituto",
+          "columns": [
+            "instituto_id",
+            "usuario"
+          ],
+          "nullsNotDistinct": false
+        },
+        "usuarios_ref": {
+          "name": "usuarios_ref",
+          "columns": [
+            "instituto_id",
+            "id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {
+        "solo_su_instituto": {
+          "name": "solo_su_instituto",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)",
+          "withCheck": "instituto_id = (select nullif(current_setting('app.instituto_id', true), '')::uuid)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.modo": {
+      "name": "modo",
+      "schema": "public",
+      "values": [
+        "practica",
+        "programado"
+      ]
+    },
+    "public.rol": {
+      "name": "rol",
+      "schema": "public",
+      "values": [
+        "alumno",
+        "docente"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
