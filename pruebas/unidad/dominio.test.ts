@@ -98,6 +98,9 @@ describe("importación", () => {
     expect(revisarFilas([cab, fila(), fila()]).filas[1]!.errores).toEqual(["El código X-1 ya existe."]);
     expect(revisarFilas([cab, fila()], new Set(["X-1"])).filas[0]!.datos).toBeNull();
   });
+  it("los números de Excel salen con coma y sin colas de redondeo", () => expect(revisarFilas([cab, ["X-9", "Física", "Calor", "¿Cuánto?", 4.5, 0.1 + 0.2, 6, 7, "A", "Sí."]]).filas[0]!.datos?.opciones).toEqual(["4,5", "0,3", "6", "7"]));
+  it("explica cuando Excel convirtió una fracción en fecha", () => { const f = revisarFilas([cab, ["X-9", "Física", "Calor", "¿Cuánto?", new Date("2027-02-01"), "5", "6", "7", "A", "Sí."]]).filas[0]!; expect(f.datos).toBeNull(); expect(f.errores[0]).toContain("Excel convirtió en fecha la celda de opción A"); });
+  it("los códigos automáticos no chocan con los de otra importación", () => expect(revisarFilas([cab, fila({ 0: "" }), fila({ 0: "" })], new Set(["IMP-0002"])).filas.map((f) => f.datos?.codigo)).toEqual(["IMP-0003", "IMP-0004"]));
   it("dice qué columnas faltan", () => expect(revisarFilas([["materia", "tema"]]).error).toContain("enunciado, opcion_a, opcion_b, correcta, explicacion"));
   it("lee CSV de Excel en español: punto y coma y Windows-1252", () => {
     const t = leerCsv(Uint8Array.from("Código;Opción A\r\nX;año, \"no\"\r\n", (c) => c.charCodeAt(0)));

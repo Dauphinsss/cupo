@@ -10,9 +10,7 @@ export const GET = (req: Request, { params }: RouteContext<"/api/simulacros/[id]
     const version = Number(q.get("v"));
     const g = partirGalleta((await cookies()).get("cupo_sesion")?.value);
     if (!g || !Number.isInteger(version) || !paseValido(g.institutoId, id, version, q.get("pase") ?? "")) throw new Fallo(403, "Vuelve a abrir el examen.");
-    const c = await copiaDe(g.institutoId, id, version);
-    const gz = req.headers.get("accept-encoding")?.includes("gzip");
-    return new Response(gz ? new Uint8Array(c.gz) : c.json, {
-      headers: { "content-type": "application/json", "cache-control": "private, max-age=86400, immutable", ...(gz ? { "content-encoding": "gzip" } : {}) },
-    });
+    const { json } = await copiaDe(g.institutoId, id, version);
+    // Comprime Next. Si se manda ya comprimido, quita la cabecera «content-encoding» y el navegador no lo puede leer.
+    return new Response(json, { headers: { "content-type": "application/json", "cache-control": "private, max-age=86400, immutable" } });
   });

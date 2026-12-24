@@ -2,7 +2,7 @@ const svg = (w: number, h: number, c: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" stroke="#1b2422" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" font-family="Arial, sans-serif"><rect width="${w}" height="${h}" fill="#fff" stroke="none"/>${c}</svg>`;
 const t = (x: number, y: number, s: string, a = "middle") => `<text x="${x}" y="${y}" font-size="18" text-anchor="${a}" fill="#1b2422" stroke="none">${s}</text>`;
 
-export const triangulo = svg(340, 220, `<path d="M50 180H290L50 30Z" fill="#dcf2e1"/><path d="M50 160h20v20"/>${t(170, 206, "12 cm")}${t(14, 110, "9 cm", "start")}${t(186, 92, "?")}`);
+export const triangulo = svg(360, 220, `<path d="M76 180H316L76 30Z" fill="#dcf2e1"/><path d="M76 160h20v20"/>${t(196, 206, "12 cm")}${t(64, 112, "9 cm", "end")}${t(212, 92, "?")}`);
 
 export const velocidadTiempo = svg(
   400, 250,

@@ -9,7 +9,11 @@ export type FilaBuena = { codigo: string; materia: string; tema: string; enuncia
 export type FilaLeida = { fila: number; datos: FilaBuena | null; resumen: string; errores: string[] };
 export type Lectura = { filas: FilaLeida[]; error: string | null };
 
+const llamar = (c: Columna) => c.replace(/^opcion_(.)$/, (_, l: string) => `opción ${l.toUpperCase()}`).replace("codigo", "código").replace("explicacion", "explicación");
 const plano = (s: string) => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "_");
+
+/** Los números de Excel llegan como 4.5, y aquí se escriben con coma. `toPrecision` quita colas como 0.30000000000000004. */
+const enTexto = (c: unknown) => (typeof c === "number" ? String(Number(c.toPrecision(15))).replace(".", ",") : c instanceof Date ? "(fecha)" : String(c ?? "")).trim();
 
 /** Excel en español suele guardar CSV con punto y coma y en Windows-1252. */
 export function leerCsv(bytes: Uint8Array): string[][] {
@@ -50,9 +54,11 @@ export function revisarFilas(tabla: readonly (readonly unknown[])[], codigosUsad
   const filas: FilaLeida[] = [];
   resto.forEach((celdas, i) => {
     if (celdas.every((c) => String(c ?? "").trim() === "")) return;
-    const v = (c: Columna) => String(celdas[columnas.indexOf(c)] ?? "").trim();
+    const cruda = (c: Columna) => celdas[columnas.indexOf(c)];
+    const v = (c: Columna) => enTexto(cruda(c));
     const errores: string[] = [];
-    for (const c of OBLIGATORIAS) if (!v(c)) errores.push(`Falta ${c.replace("_", " ")}.`);
+    for (const c of COLUMNAS) if (cruda(c) instanceof Date) errores.push(`Excel convirtió en fecha la celda de ${llamar(c)}. Dale formato de texto y escríbela otra vez.`);
+    for (const c of OBLIGATORIAS) if (!v(c)) errores.push(`Falta ${llamar(c)}.`);
 
     const todas = (["opcion_a", "opcion_b", "opcion_c", "opcion_d", "opcion_e"] as const).map(v);
     const ultima = todas.findLastIndex((o) => o !== "");
@@ -71,7 +77,9 @@ export function revisarFilas(tabla: readonly (readonly unknown[])[], codigosUsad
       if (e) errores.push(`En ${nombre} ${e}.`);
     }
 
-    const codigo = v("codigo") || `IMP-${String(i + 2).padStart(4, "0")}`;
+    // Sin código se pone uno solo, saltando los que dejó otra importación.
+    let codigo = v("codigo");
+    for (let n = i + 2; !codigo; n++) if (!vistos.has(`IMP-${String(n).padStart(4, "0")}`)) codigo = `IMP-${String(n).padStart(4, "0")}`;
     if (vistos.has(codigo)) errores.push(`El código ${codigo} ya existe.`);
     vistos.add(codigo);
 

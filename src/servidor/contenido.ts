@@ -1,6 +1,5 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { gzipSync } from "node:zlib";
 import { asc, eq } from "drizzle-orm";
 import { type Base, conInstituto } from "@/db/cliente";
 import { materias, preguntas, simulacroPreguntas, simulacros, temas } from "@/db/esquema";
@@ -12,7 +11,7 @@ import { aHtml } from "@/dominio/texto";
  * Cuando empiezan mil alumnos a la vez, la base solo registra quién empezó.
  */
 export type PreguntaExamen = { id: string; materia: string; html: string; imagen: string | null; opciones: string[] };
-type Copia = { gz: Buffer; json: string; claves: Calificable[] };
+type Copia = { json: string; claves: Calificable[] };
 
 const global_ = globalThis as unknown as { copias?: Map<string, Promise<Copia>> };
 const copias = (global_.copias ??= new Map());
@@ -56,7 +55,7 @@ async function armar(db: Base, simulacroId: string): Promise<Copia> {
     id: f.id, materia: f.materia, html: aHtml(f.enunciado), imagen: f.imagenId ? `/api/imagenes/${f.imagenId}` : null, opciones: f.opciones.map((o) => aHtml(o.texto)),
   }));
   const json = JSON.stringify(lista);
-  return { json, gz: gzipSync(json), claves: filas.map((f) => ({ id: f.id, correcta: f.correcta, materia: f.materia, tema: f.tema })) };
+  return { json, claves: filas.map((f) => ({ id: f.id, correcta: f.correcta, materia: f.materia, tema: f.tema })) };
 }
 
 export const versionActual = async (db: Base, simulacroId: string) =>
