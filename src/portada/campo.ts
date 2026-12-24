@@ -37,7 +37,7 @@ float oscuro(sampler2D t, vec4 m, vec3 n, vec2 c){
          + texture(t, u + vec2(e.x, -e.y)).rgb + texture(t, u + vec2(-e.x, e.y)).rgb;
   float o = 1. - dot(s * .25, vec3(.299, .587, .114));
   o = pow(clamp((o - n.x) / (n.y - n.x), 0., 1.), n.z);
-  vec2 b = smoothstep(vec2(0.), vec2(.05, .03), u) * (1. - smoothstep(vec2(.84, .97), vec2(1.), u));
+  vec2 b = smoothstep(vec2(.02, 0.), vec2(.13, .03), u) * (1. - smoothstep(vec2(.84, .97), vec2(1.), u));
   return o * b.x * b.y;
 }
 
@@ -219,9 +219,13 @@ export function crearCampo(
     const ancla = (movil && f.anclaMovil) || f.ancla;
     const alto = movil ? Math.min(H, 760) : H;
     const respira = f.video ? 1 : 1.03 + 0.03 * Math.sin(tiempo * 0.22);
-    const k = Math.max(W / t.w, alto / t.h) * ((movil && f.escalaMovil) || f.escala || 1) * respira;
+    // En pantallas bajas la imagen se achica para caber entera sobre el titular.
+    const libre = quieto[1] > 0 && !movil ? quieto[1] : 0;
+    const cabe = libre ? Math.min(1, Math.max(0.55, libre / (W * 0.36))) : 1;
+    const k = Math.max(W / t.w, alto / t.h) * ((movil && f.escalaMovil) || f.escala || 1) * respira * cabe;
     const w = t.w * k, h = t.h * k;
-    return [ancla[0] * W - f.foco[0] * w, ancla[1] * alto - f.foco[1] * h, w, h];
+    const y = libre ? (ancla[1] / 0.59) * libre : ancla[1] * alto;
+    return [ancla[0] * W - f.foco[0] * w, y - f.foco[1] * h, w, h];
   };
 
   let actual = 0, siguiente = 0, ondaInicio = -1, revela = 0, corre = false, cuadro = 0;
