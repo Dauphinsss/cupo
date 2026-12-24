@@ -1,0 +1,58 @@
+.portada { position: relative; min-height: max(100svh, 760px); overflow: hidden; background: var(--papel); display: flex; flex-direction: column; }
+.campo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.barra { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 26px var(--margen) 0; }
+.marca { font-family: var(--titular); font-size: 34px; letter-spacing: -0.03em; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; background: var(--papel); padding: 8px 14px 10px; margin-left: -14px; border-radius: 12px; }
+.marcaO { font-size: 0.72em; margin-left: 2px; transform: translateY(0.1em); --aro: var(--grafito); }
+.enlaces { display: flex; align-items: center; gap: 6px; background: var(--papel); border-radius: 12px; padding: 4px; font-weight: 600; }
+.enlaces a { text-decoration: none; padding: 9px 14px; border-radius: 9px; }
+.enlaces a:hover { background: var(--papel-claro); }
+.pausa { border: 0; background: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 9px; cursor: pointer; }
+.pausa:hover { background: var(--papel-claro); }
+
+.cuerpo { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 468px); gap: clamp(32px, 5vw, 88px); align-items: end; padding: 24px var(--margen) clamp(32px, 5vh, 56px); }
+.texto { max-width: 1100px; }
+.texto h1 { font-size: clamp(40px, 5.35vw, 104px); }
+.texto p { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.42; max-width: 33em; margin-top: 22px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.acciones a { font-weight: 700; text-decoration: none; padding: 16px 24px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+.principal { background: var(--grafito); color: #fff; }
+.principal:hover { background: var(--tinta); }
+.secundaria { background: var(--lapiz); }
+.secundaria:hover { background: #ffd566; }
+
+.hoja { align-self: center; background: #fff; border-radius: 22px; padding: 26px 28px 28px; box-shadow: 0 0 0 10px color-mix(in srgb, var(--tinta) 16%, transparent); }
+.hojaCabeza { display: flex; justify-content: space-between; align-items: baseline; }
+.reloj { font-family: var(--titular); font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.estado { font-weight: 600; color: var(--tinta); }
+
+.pila { display: grid; margin-top: 22px; }
+.pregunta { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(22px); }
+.pregunta[data-actual="true"] { visibility: visible; opacity: 1; transform: none; transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.materia { font-weight: 700; color: var(--tinta); }
+.enunciado { font-size: 21px; line-height: 1.36; font-weight: 500; margin-top: 4px; min-height: 4.1em; }
+.opciones { display: grid; gap: 6px; margin-top: 14px; }
+.opciones li { display: flex; align-items: center; gap: 14px; font-size: 19px; padding: 7px 14px 7px 8px; border-radius: 14px; transition: background 0.25s; }
+.opciones li[data-marcada="true"] { background: var(--papel); font-weight: 700; }
+.opcionBurbuja { font-size: 34px; }
+
+.mapa { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px 4px; margin-top: 24px; }
+.mapa i { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--tinta-suave); transition: background 0.3s, box-shadow 0.3s, transform 0.3s; }
+.mapa i[data-llena="true"] { background: var(--grafito); box-shadow: none; }
+.mapa i[data-marcada="true"] { background: var(--lapiz); box-shadow: none; }
+.mapa i[data-actual="true"]:not([data-llena="true"]) { box-shadow: inset 0 0 0 3px var(--grafito); transform: scale(1.3); }
+
+@media (max-width: 1080px) {
+  .cuerpo { grid-template-columns: minmax(0, 1fr); padding-top: min(40svh, 330px); gap: 40px; }
+  .hoja { width: 100%; max-width: 520px; justify-self: center; }
+}
+@media (max-width: 760px) {
+  .barra { padding-top: 14px; }
+  .marca { font-size: 28px; }
+  .enlaces a { display: none; }
+  .texto h1 { font-size: clamp(36px, 11vw, 60px); }
+  .hoja { padding: 20px 18px 22px; border-radius: 18px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--tinta) 16%, transparent); }
+  .enunciado { font-size: 19px; }
+  .opciones li { font-size: 18px; }
+  .acciones a { flex: 1 1 auto; text-align: center; }
+}

@@ -1,0 +1,11 @@
+.burbuja { display: inline-block; width: 1em; height: 1em; flex: none; color: var(--grafito); }
+.burbuja svg { width: 100%; height: 100%; overflow: visible; }
+.aro { fill: none; stroke: var(--aro, var(--tinta)); stroke-width: 3; }
+.letra { font-family: var(--texto); font-weight: 700; font-size: 19px; fill: var(--aro, var(--tinta)); text-anchor: middle; dominant-baseline: central; transition: opacity 0.2s 0.15s; }
+.recorte { clip-path: circle(17.6px at 20px 20px); }
+.trazo { fill: none; stroke: currentColor; stroke-width: 6.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.llena .trazo { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.3, 1); }
+.llena .letra { opacity: 0; }
+.bien { color: var(--tinta); }
+.mal { color: var(--error); --aro: var(--error); }
+.lapiz { color: var(--lapiz); }
