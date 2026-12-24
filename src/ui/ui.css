@@ -1,0 +1,90 @@
+/* Piezas de la aplicación. La portada tiene sus propios módulos. */
+.app { min-height: 100svh; background: var(--papel-claro); display: flex; flex-direction: column; }
+.cabecera { background: var(--marca); color: var(--sobre-marca); display: flex; align-items: center; gap: 8px 26px; padding: 14px var(--margen); flex-wrap: wrap; }
+.cabecera .instituto { display: inline-flex; align-items: center; gap: 12px; font-family: var(--titular); font-weight: 600; font-size: 23px; letter-spacing: -0.02em; text-decoration: none; margin-right: auto; }
+.cabecera .instituto i { width: 26px; height: 26px; border-radius: 50%; background: currentColor; flex: none; }
+.cabecera nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.cabecera nav a, .cabecera button { text-decoration: none; font-weight: 600; padding: 9px 14px; border-radius: 10px; border: 0; background: none; color: inherit; cursor: pointer; }
+.cabecera nav a:hover, .cabecera button:hover { background: rgb(255 255 255 / 0.16); }
+.cabecera nav a[aria-current="page"] { background: var(--sobre-marca); color: var(--marca); }
+.hoja-app { width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(28px, 5vh, 56px) var(--margen) 90px; display: grid; gap: clamp(28px, 4vh, 44px); align-content: start; }
+.hoja-app h1 { font-size: clamp(36px, 4.4vw, 60px); }
+.hoja-app h2 { font-size: clamp(25px, 2.4vw, 33px); line-height: 1.1; }
+.hoja-app h3 { font-family: var(--texto); font-size: 19px; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+.entrada { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.entrada p { max-width: 56ch; margin-top: 10px; }
+.suave { color: #4c5c56; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; background: var(--grafito); color: #fff; font-weight: 700; padding: 13px 24px; text-decoration: none; cursor: pointer; transition: background 0.2s; min-height: 48px; text-align: center; }
+.boton:hover { background: var(--tinta); }
+.boton:disabled { background: #c9d6ce; color: #4c5c56; cursor: not-allowed; }
+.boton.claro { background: #fff; color: var(--grafito); box-shadow: inset 0 0 0 2px var(--grafito); }
+.boton.claro:hover { background: var(--papel); }
+.boton.lapiz { background: var(--lapiz); color: var(--grafito); }
+.boton.lapiz:hover { background: #ffd566; }
+.boton.chico { padding: 7px 16px; min-height: 40px; font-size: 16px; }
+.boton.peligro { background: var(--error); }
+
+.bloque { background: #fff; border-radius: 20px; padding: clamp(20px, 2.4vw, 32px); }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.dos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
+
+.campo { display: grid; gap: 6px; }
+.campo > span, .campo legend { font-weight: 700; }
+.campo small { color: #4c5c56; font-size: 15px; }
+.campo input:not([type="checkbox"], [type="radio"], [type="color"]), .campo select, .campo textarea { font: inherit; width: 100%; border: 2px solid #9db5a9; border-radius: 12px; padding: 11px 14px; background: #fff; color: inherit; }
+.campo textarea { min-height: 110px; resize: vertical; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 4px solid var(--lapiz); border-color: var(--grafito); }
+.formulario { display: grid; gap: 18px; }
+.aviso { border-radius: 14px; padding: 14px 18px; background: var(--papel); font-weight: 600; }
+.aviso.mal { background: #fbe0e3; color: #8f1326; }
+.aviso.ojo { background: #ffedbe; }
+
+.tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla th { text-align: left; font-weight: 700; padding: 8px 12px; }
+.tabla td { padding: 12px; vertical-align: middle; }
+.tabla tbody tr:nth-child(odd) { background: var(--papel-claro); }
+.tabla td:first-child { border-radius: 12px 0 0 12px; }
+.tabla td:last-child { border-radius: 0 12px 12px 0; }
+.tabla .n { text-align: right; white-space: nowrap; }
+.desliza { overflow-x: auto; }
+
+.pestanas { display: flex; flex-wrap: wrap; gap: 8px; }
+.pestanas a, .pestanas button { font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 999px; background: #fff; border: 0; cursor: pointer; }
+.pestanas [aria-current="true"], .pestanas [aria-pressed="true"] { background: var(--grafito); color: #fff; }
+
+.etiqueta { display: inline-block; font-weight: 700; font-size: 15px; padding: 4px 12px; border-radius: 999px; background: var(--papel); white-space: nowrap; }
+.etiqueta.lapiz { background: var(--lapiz); }
+.etiqueta.mal { background: #fbe0e3; color: #8f1326; }
+.etiqueta.bien { background: var(--tinta); color: #fff; }
+
+/* Un círculo por pregunta, en todas las pantallas. */
+.puntos { display: grid; grid-template-columns: repeat(var(--columnas, 20), 1fr); gap: 4px 3px; }
+.puntos > * { aspect-ratio: 1; display: grid; border-radius: 50%; position: relative; padding: 0; border: 0; background: none; }
+.puntos b { border-radius: 50%; background: var(--tinta); }
+[data-tipo="x"] > b { background: linear-gradient(135deg, var(--error) 41%, #fff 41% 59%, var(--error) 59%); }
+[data-tipo="-"] > b { background: none; box-shadow: inset 0 0 0 3px var(--tinta-suave); }
+.leyenda-puntos { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.leyenda-puntos li { display: flex; align-items: center; gap: 8px; }
+.leyenda-puntos i { width: 18px; height: 18px; display: grid; }
+.leyenda-puntos b { border-radius: 50%; background: var(--tinta); }
+.barra-nivel { height: 14px; border-radius: 7px; background: #dbe8df; overflow: hidden; min-width: 90px; }
+.barra-nivel i { display: block; height: 100%; border-radius: 7px; background: var(--tinta); }
+.barra-nivel.bajo i { background: var(--error); }
+
+.enunciado-app { font-size: clamp(20px, 1.7vw, 24px); line-height: 1.5; font-weight: 500; }
+.figura { max-width: 100%; height: auto; border-radius: 14px; margin-top: 16px; }
+.katex { font-size: 1.12em; }
+.cifra-grande { font-family: var(--titular); font-weight: 600; letter-spacing: -0.04em; line-height: 0.86; font-variant-numeric: tabular-nums; }
+
+dialog { border: 0; border-radius: 22px; padding: 30px; max-width: min(480px, calc(100vw - 32px)); color: var(--grafito); }
+dialog::backdrop { background: rgb(15 40 34 / 0.72); }
+dialog h2 { font-size: 30px; }
+dialog .fila-botones { margin-top: 24px; }
+.fila-botones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+@media (max-width: 860px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+  .cabecera nav { order: 3; width: 100%; margin: 0 -10px; overflow-x: auto; flex-wrap: nowrap; }
+  .cabecera nav a { white-space: nowrap; }
+}
