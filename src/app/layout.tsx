@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Special_Gothic, Special_Gothic_Expanded_One } from "next/font/google";
+import { Outfit, Special_Gothic } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
 const texto = Special_Gothic({ subsets: ["latin"], axes: ["wdth"], variable: "--f-texto" });
-const titular = Special_Gothic_Expanded_One({ subsets: ["latin"], weight: "400", variable: "--f-titular" });
+const titular = Outfit({ subsets: ["latin"], variable: "--f-titular" });
 
 export const metadata: Metadata = {
   title: "Cupo, simulacros de examen de ingreso",

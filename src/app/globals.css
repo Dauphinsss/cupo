@@ -8,7 +8,11 @@
   --lapiz: #ffc531;
   --error: #d3223a;
   --margen: clamp(20px, 4.6vw, 72px);
-  --titular: var(--f-titular), "Arial Black", sans-serif;
+  --titular: var(--f-titular), system-ui, sans-serif;
+  --t-peso: 600;
+  --t-espacio: -0.035em;
+  --t-linea: 1;
+  --t-escala: 1.22;
   --texto: var(--f-texto), system-ui, sans-serif;
 }
 
@@ -24,7 +28,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, p, ol, ul, figure, dl, dd { margin: 0; padding: 0; }
-h1, h2, h3 { font-family: var(--titular); font-weight: 400; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--titular); font-weight: var(--t-peso); line-height: var(--t-linea); letter-spacing: var(--t-espacio); text-wrap: balance; }
 ol, ul { list-style: none; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }

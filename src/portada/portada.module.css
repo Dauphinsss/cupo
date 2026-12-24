@@ -2,7 +2,7 @@
 .campo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .barra { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 26px var(--margen) 0; }
-.marca { font-family: var(--titular); font-size: 34px; letter-spacing: -0.03em; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; background: var(--papel); padding: 8px 14px 10px; margin-left: -14px; border-radius: 12px; }
+.marca { font-family: var(--titular); font-weight: var(--t-peso); font-size: calc(34px * var(--t-escala)); letter-spacing: var(--t-espacio); line-height: 1; text-decoration: none; display: inline-flex; align-items: center; background: var(--papel); padding: 8px 14px 10px; margin-left: -14px; border-radius: 12px; }
 .marcaO { font-size: 0.72em; margin-left: 2px; transform: translateY(0.1em); --aro: var(--grafito); }
 .enlaces { display: flex; align-items: center; gap: 6px; background: var(--papel); border-radius: 12px; padding: 4px; font-weight: 600; }
 .enlaces a { text-decoration: none; padding: 9px 14px; border-radius: 9px; }
@@ -12,7 +12,7 @@
 
 .cuerpo { position: relative; z-index: 1; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 468px); gap: clamp(32px, 5vw, 88px); align-items: end; padding: 24px var(--margen) clamp(32px, 5vh, 56px); }
 .texto { max-width: 1100px; }
-.texto h1 { font-size: clamp(40px, min(5.35vw, 9.4svh), 104px); }
+.texto h1 { font-size: calc(clamp(40px, min(5.35vw, 9.4svh), 104px) * var(--t-escala)); }
 .texto p { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.42; max-width: 33em; margin-top: clamp(14px, 2.4svh, 22px); }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(18px, 3.1svh, 28px); }
 .acciones a { font-weight: 700; text-decoration: none; padding: 16px 24px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
@@ -23,7 +23,7 @@
 
 .hoja { align-self: center; background: #fff; border-radius: 22px; padding: 26px 28px 28px; box-shadow: 0 0 0 10px color-mix(in srgb, var(--tinta) 16%, transparent); }
 .hojaCabeza { display: flex; justify-content: space-between; align-items: baseline; }
-.reloj { font-family: var(--titular); font-size: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.reloj { font-family: var(--titular); font-weight: var(--t-peso); font-size: calc(30px * var(--t-escala)); letter-spacing: var(--t-espacio); font-variant-numeric: tabular-nums; }
 .estado { font-weight: 600; color: var(--tinta); }
 
 .pila { display: grid; margin-top: 22px; }
@@ -48,9 +48,9 @@
 }
 @media (max-width: 760px) {
   .barra { padding-top: 14px; }
-  .marca { font-size: 28px; }
+  .marca { font-size: calc(28px * var(--t-escala)); }
   .enlaces a { display: none; }
-  .texto h1 { font-size: clamp(36px, 11vw, 60px); }
+  .texto h1 { font-size: calc(clamp(36px, 11vw, 60px) * var(--t-escala)); }
   .hoja { padding: 20px 18px 22px; border-radius: 18px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--tinta) 16%, transparent); }
   .enunciado { font-size: 19px; }
   .opciones li { font-size: 18px; }
