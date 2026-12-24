@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { probarComoAlumno, probarComoDocente } from "@/app/acciones";
 import { Burbuja } from "./Burbuja";
 import { crearCampo, type Fuente } from "./campo";
 import { useEnPantalla, useGuion, useMovimiento, VideoFondo } from "./movimiento";
@@ -175,7 +176,6 @@ export function Sala() {
           <h2>A las ocho empiezan todos</h2>
           <p>Desde la sala en vivo el instituto ve quién ya entró, por dónde va y a quién se le fue la señal. Cada círculo es un alumno.</p>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/media/alumnos-escribiendo.webp" alt="Alumnos escribiendo en un aula" loading="lazy" width={1800} height={1202} />
       </div>
       <div className={s.salaDatos}>
@@ -273,7 +273,6 @@ export function Cierre() {
       <section className={s.institutos} ref={ref} aria-label="Con el nombre y el color de cada instituto">
         {INSTITUTOS.map((m, k) => (
           <div key={m.nombre} className={s.placa} data-actual={k === i} data-previa={k === (i + INSTITUTOS.length - 1) % INSTITUTOS.length} style={{ background: m.color }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/media/${m.foto}.webp`} alt="" loading="lazy" decoding="async" />
             <p>Con su nombre y su color</p>
             <h2>{m.nombre}</h2>
@@ -284,7 +283,10 @@ export function Cierre() {
       <section className={s.cierre}>
         <div className={s.cierreTexto}>
           <h2>Que ese día ya no sea la primera vez</h2>
-          <a href="#alumnos">Rendir un simulacro</a>
+          <div className={s.cierreAcciones}>
+            <form action={probarComoAlumno}><button>Rendir un simulacro</button></form>
+            <form action={probarComoDocente}><button data-claro>Ver el panel del instituto</button></form>
+          </div>
         </div>
         <canvas ref={lienzo} className={s.tunari} role="img" aria-label="El cerro Tunari al atardecer sobre Cochabamba" />
       </section>

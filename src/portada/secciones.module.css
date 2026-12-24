@@ -98,8 +98,11 @@
 .cierre { background: var(--papel); padding-top: clamp(72px, 13vh, 150px); }
 .cierreTexto { padding: 0 var(--margen); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 48px; }
 .cierreTexto h2 { font-size: calc(clamp(40px, 6.2vw, 116px) * var(--t-escala)); max-width: 11.5em; }
-.cierreTexto a { background: var(--grafito); color: #fff; font-weight: 700; font-size: 20px; text-decoration: none; padding: 18px 28px; border-radius: 999px; transition: background 0.2s; }
-.cierreTexto a:hover { background: var(--tinta); }
+.cierreAcciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.cierreTexto button { border: 0; cursor: pointer; background: var(--grafito); color: #fff; font-weight: 700; font-size: 20px; text-decoration: none; padding: 18px 28px; border-radius: 999px; transition: background 0.2s; }
+.cierreTexto button:hover { background: var(--tinta); }
+.cierreTexto button[data-claro] { background: var(--lapiz); color: var(--grafito); }
+.cierreTexto button[data-claro]:hover { background: #ffd566; }
 .tunari { width: 100%; height: min(104svh, 74vw); min-height: 520px; margin-top: 12px; pointer-events: none; }
 .pie { background: var(--grafito); color: #dfe9e3; padding: 36px var(--margen) 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(32px, 5vw, 88px); font-size: 16px; }
 .pie p { max-width: 62ch; }

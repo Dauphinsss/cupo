@@ -15,7 +15,7 @@
 .texto h1 { font-size: calc(clamp(40px, min(5.35vw, 9.4svh), 104px) * var(--t-escala)); }
 .texto p { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.42; max-width: 33em; margin-top: clamp(14px, 2.4svh, 22px); }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(18px, 3.1svh, 28px); }
-.acciones a { font-weight: 700; text-decoration: none; padding: 16px 24px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+.acciones a, .acciones button { border: 0; cursor: pointer; font-weight: 700; text-decoration: none; padding: 16px 24px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
 .principal { background: var(--grafito); color: #fff; }
 .principal:hover { background: var(--tinta); }
 .secundaria { background: var(--lapiz); }
@@ -49,10 +49,11 @@
 @media (max-width: 760px) {
   .barra { padding-top: 14px; }
   .marca { font-size: calc(28px * var(--t-escala)); }
-  .enlaces a { display: none; }
+  .enlaces a:not(.entrar) { display: none; }
   .texto h1 { font-size: calc(clamp(36px, 11vw, 60px) * var(--t-escala)); }
   .hoja { padding: 20px 18px 22px; border-radius: 18px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--tinta) 16%, transparent); }
   .enunciado { font-size: 19px; }
   .opciones li { font-size: 18px; }
-  .acciones a { flex: 1 1 auto; text-align: center; }
+  .acciones > * { flex: 1 1 auto; text-align: center; }
+  .acciones button { width: 100%; }
 }

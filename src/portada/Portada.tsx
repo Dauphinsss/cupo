@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { probarComoAlumno } from "@/app/acciones";
 import { Burbuja } from "./Burbuja";
 import { crearCampo, type Campo, type Fuente } from "./campo";
 import { BotonMovimiento, useEnPantalla, useGuion, useMovimiento } from "./movimiento";
@@ -86,7 +88,6 @@ export function Portada({ preguntas }: { preguntas: PreguntaMuestra[] }) {
     const r = opciones.current[indice * 4 + (preguntas[indice]?.correcta ?? 0)]?.getBoundingClientRect();
     if (r) campo.current?.onda(vuelta * preguntas.length + indice + 1, r.left + 24, r.top + r.height / 2);
     if (indice === preguntas.length - 1) setVuelta((v) => v + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paso]);
 
   const respondidas = PRIMERA - 1 + indice + (fase > 0 ? 1 : 0);
@@ -102,6 +103,7 @@ export function Portada({ preguntas }: { preguntas: PreguntaMuestra[] }) {
         <div className={s.enlaces}>
           <a href="#alumnos">Alumnos</a>
           <a href="#institutos">Institutos</a>
+          <Link href="/entrar" className={s.entrar}>Entrar</Link>
           <BotonMovimiento className={s.pausa} />
         </div>
       </nav>
@@ -113,7 +115,7 @@ export function Portada({ preguntas }: { preguntas: PreguntaMuestra[] }) {
             Simulacros de ingreso para los preuniversitarios de Cochabamba. Con reloj, mapa de preguntas y el puntaje apenas entregas.
           </p>
           <div className={s.acciones}>
-            <a className={s.principal} href="#alumnos">Rendir un simulacro</a>
+            <form action={probarComoAlumno}><button className={s.principal}>Rendir un simulacro</button></form>
             <a className={s.secundaria} href="#institutos">Es para mi instituto</a>
           </div>
         </div>
