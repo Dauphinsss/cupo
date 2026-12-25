@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { deslizar } from "./dedo";
 
 const reloj = /^\d\d:\d\d:\d\d$/;
 
@@ -27,18 +28,11 @@ test("con movimiento reducido la portada queda quieta", async ({ browser }) => {
 test("en celular el dedo recorre toda la portada sin trabarse", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Solo celular.");
   await page.goto("/");
-  const cdp = await page.context().newCDPSession(page);
   const { width, height } = page.viewportSize()!;
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   let y = 0;
   for (let i = 0; i < 40 && y < total - 5; i++) {
-    // Toque por toque: el gesto sintético de Chrome no mueve ni una página vacía.
-    const x = width / 2;
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: height * 0.8 }] });
-    for (let k = 1; k <= 12; k++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: height * (0.8 - k * 0.055) }] });
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await page.waitForTimeout(250);
-    const ahora = await page.evaluate(() => scrollY);
+    const ahora = await deslizar(page, { x: width / 2, y: height * 0.8 }, height * 0.66);
     expect(ahora, `el dedo se trabó en ${y} de ${total}`).toBeGreaterThan(y);
     y = ahora;
   }

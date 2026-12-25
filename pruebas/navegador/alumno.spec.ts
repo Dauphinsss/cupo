@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { deslizar } from "./dedo";
 
 /** Recargar sin internet necesita el service worker, que solo se registra en producción. */
 const PRODUCCION = !process.env.BASE_URL || process.env.PRODUCCION === "1";
@@ -129,12 +130,15 @@ test("en celular el dedo desplaza la página del examen y el mapa se abre aparte
   test.skip(!isMobile, "Solo celular.");
   await entrarComoInvitado(page);
   await abrirPractica(page);
-  const caja = (await opcion(page, "B").boundingBox())!;
-  const antes = await page.evaluate(() => ({ y: scrollY, puede: document.documentElement.scrollHeight - innerHeight, ancho: document.documentElement.scrollWidth - innerWidth }));
+  // Una pantalla baja, para que el examen no entre entero y haya algo que deslizar.
+  await page.setViewportSize({ width: 390, height: 480 });
+  const antes = await page.evaluate(() => ({ puede: document.documentElement.scrollHeight - innerHeight, ancho: document.documentElement.scrollWidth - innerWidth }));
   expect(antes.ancho).toBeLessThanOrEqual(0);
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.synthesizeScrollGesture", { x: caja.x + 60, y: caja.y + 20, yDistance: -200, gestureSourceType: "touch" });
-  if (antes.puede > 20) expect(await page.evaluate(() => scrollY)).toBeGreaterThan(antes.y);
+  expect(antes.puede).toBeGreaterThan(60);
+  // El dedo empieza sobre una opción, que es donde podría trabarse, y deslizar no debe marcarla.
+  const caja = (await opcion(page, "A").boundingBox())!;
+  expect(await deslizar(page, { x: caja.x + 60, y: Math.min(caja.y + 20, 400) }, 200)).toBeGreaterThan(40);
+  await expect(page.getByText(/^0 de \d+ respondidas$/).first()).toBeAttached();
   await page.getByRole("button", { name: /Ver el mapa/ }).click();
   await page.getByRole("dialog", { name: "Mapa de preguntas" }).getByRole("button", { name: "Pregunta 7, vacía" }).click();
   await expect(page.getByRole("heading", { name: /Pregunta 7/ })).toBeVisible();
