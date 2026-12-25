@@ -1,0 +1,9 @@
+.ficha { background: #fff; border-radius: 20px; padding: clamp(20px, 2.4vw, 32px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px clamp(24px, 4vw, 56px); }
+.fechas { display: grid; gap: 14px; align-content: start; }
+.fechas strong { display: block; font-family: var(--titular); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; }
+.fechas strong::first-letter { text-transform: uppercase; }
+.fechas [data-paso="true"] { color: #5d6d66; }
+.detalle { display: grid; gap: 8px; align-content: start; }
+.propuesto { background: #ffedbe; border-radius: 12px; padding: 10px 14px; }
+.fuente { font-size: 16px; color: #4c5c56; }
+@media (max-width: 760px) { .ficha { grid-template-columns: minmax(0, 1fr); } }

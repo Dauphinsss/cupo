@@ -35,7 +35,7 @@ export function Plan({ arbol, valor, alCambiar }: { arbol: MateriaConteo[]; valo
   );
 }
 
-export type Regla = { minutos: number; puntosCorrecta: number; puntosIncorrecta: number };
+export type Regla = { minutos: number; puntosCorrecta: number; puntosIncorrecta: number; notaMinima: number };
 const mostrar = (n: number) => (Number.isNaN(n) ? "" : n);
 
 export function CamposRegla({ valor, alCambiar }: { valor: Regla; alCambiar: (r: Partial<Regla>) => void }) {
@@ -44,6 +44,7 @@ export function CamposRegla({ valor, alCambiar }: { valor: Regla; alCambiar: (r:
       <label className="campo"><span>Minutos</span><input type="number" min={1} max={600} step={1} required value={mostrar(valor.minutos)} onChange={(e) => alCambiar({ minutos: e.target.valueAsNumber })} /></label>
       <label className="campo"><span>Puntos por correcta</span><input type="number" min={0.01} max={100} step="any" required value={mostrar(valor.puntosCorrecta)} onChange={(e) => alCambiar({ puntosCorrecta: e.target.valueAsNumber })} /></label>
       <label className="campo"><span>Resta por incorrecta</span><input type="number" min={0} max={100} step="any" required value={mostrar(valor.puntosIncorrecta)} onChange={(e) => alCambiar({ puntosIncorrecta: e.target.valueAsNumber })} /></label>
+      <label className="campo"><span>Nota mínima</span><input type="number" min={1} max={100} step={1} required value={mostrar(valor.notaMinima)} onChange={(e) => alCambiar({ notaMinima: e.target.valueAsNumber })} /></label>
     </div>
   );
 }

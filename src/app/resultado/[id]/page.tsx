@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { esUuid } from "@/db/cliente";
 import { enMinutos, fechaLarga, numero } from "@/dominio/formato";
+import { notaDe } from "@/dominio/puntaje";
 import { Burbuja } from "@/portada/Burbuja";
 import { leerResultado } from "@/servidor/resultado";
 import { exigir } from "@/servidor/sesion";
 import { Leyenda } from "@/ui/Leyenda";
 import { Texto } from "@/ui/Texto";
+import { Cuenta } from "./Cuenta";
 import { Preguntas } from "./Preguntas";
 import s from "./resultado.module.css";
 
@@ -22,6 +24,8 @@ export default async function Resultado({ params }: PageProps<"/resultado/[id]">
   if (!r) notFound();
   if ("pendiente" in r) redirect(`/rendir/${r.pendiente}`);
   const { intento, simulacro, lista, nota, ranking, ocultaHasta } = r;
+  const sobre100 = notaDe(nota.puntaje, nota.maximo);
+  const paso = sobre100 >= simulacro.notaMinima;
   const mayor = Math.max(1, ...lista.map((p) => p.ms));
   const falladas = nota.total - nota.correctas;
   const temas = [...nota.porTema].map((t) => ({ ...t, pct: Math.round((t.correctas / t.total) * 100) })).sort((a, b) => a.pct - b.pct || b.total - a.total);
@@ -30,19 +34,25 @@ export default async function Resultado({ params }: PageProps<"/resultado/[id]">
 
   return (
     <>
-      <div className={s.cima}>
+      <div className={s.cima} data-paso={paso}>
+        <div className={s.cimaTexto}>
         <div>
           <h1>{simulacro.titulo}</h1>
           <p className="suave">{r.facultad}, {fechaLarga(intento.inicio)}</p>
         </div>
-        <p className={s.puntaje}><strong className="cifra-grande">{nota.correctas}</strong> de {nota.total} correctas</p>
+        <p className={s.puntaje}><strong className="cifra-grande"><Cuenta hasta={sobre100} /></strong> sobre 100</p>
+        <div className={s.medidor} style={{ "--nota": `${sobre100}%`, "--minima": `${simulacro.notaMinima}%` } as React.CSSProperties} aria-hidden="true"><i /><b>{simulacro.notaMinima}</b></div>
+        <p className={s.veredicto}>{paso ? `Pasaste la nota mínima de ${simulacro.notaMinima}.` : `Te ${simulacro.notaMinima - sobre100 === 1 ? "faltó 1 punto" : `faltaron ${simulacro.notaMinima - sobre100} puntos`} para la nota mínima de ${simulacro.notaMinima}.`}{r.cupos ? ` En ${r.facultad} entran ${r.cupos}, por orden de nota.` : ""}</p>
         <ul className={s.datos}>
+          <li><strong>{nota.correctas}</strong> de {nota.total} correctas</li>
           {descuenta && <li><strong>{numero(nota.puntaje)}</strong> de {numero(nota.maximo)} puntos</li>}
           <li><strong>{nota.incorrectas}</strong> {nota.incorrectas === 1 ? "incorrecta" : "incorrectas"}</li>
           <li><strong>{nota.blancos}</strong> en blanco</li>
           <li><strong>{enMinutos(intento.entregado!.getTime() - intento.inicio.getTime())}</strong> usados</li>
         </ul>
         {intento.tarde && <p className="aviso ojo">Algunas respuestas llegaron después de la hora por un corte de internet. Se contaron igual y tu instituto lo puede ver.</p>}
+        </div>
+        <img src={`/media/${paso ? "birretes-manos" : "mesa-desde-arriba"}.webp`} alt="" />
       </div>
 
       <div className="dos">
@@ -56,7 +66,7 @@ export default async function Resultado({ params }: PageProps<"/resultado/[id]">
               {ocultaHasta && <span className="barra-nivel" style={{ gridColumn: "1 / -1", marginTop: 6 }}><i style={{ width: `${(m.correctas / m.total) * 100}%` }} /></span>}
               <div className={s.puntos}>
                 {lista.filter((p) => p.materia === m.nombre).map((p) => (
-                  <a key={p.id} href={`#p${p.numero}`} data-tipo={p.tipo} aria-label={`Pregunta ${p.numero}, ${TIPOS[p.tipo]}, ${enMinutos(p.ms)}`}>
+                  <a key={p.id} href={`#p${p.numero}`} data-tipo={p.tipo} style={{ animationDelay: `${Math.min(1300, 250 + p.numero * 16)}ms` }} aria-label={`Pregunta ${p.numero}, ${TIPOS[p.tipo]}, ${enMinutos(p.ms)}`}>
                     <b style={{ transform: `scale(${(0.5 + 0.5 * Math.sqrt(p.ms / mayor)).toFixed(2)})` }} />
                   </a>
                 ))}

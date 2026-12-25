@@ -18,6 +18,15 @@ export const modo = pgEnum("modo", ["practica", "programado"]);
 
 export type Plan = { temaId: string; cantidad: number }[];
 export type Opcion = { texto: string };
+/** Lo que publicó la facultad, con su fuente. Lo que no publica va en `propuesto`. */
+export type Oficial = {
+  materias: string;
+  examenes: { nombre: string; dia: string; hora?: string; inscripcion?: string }[];
+  fuente: { nombre: string; url: string };
+  revisado: string;
+  confirmado: string[];
+  propuesto: string[];
+};
 
 export const institutos = pgTable("institutos", {
   id: id(),
@@ -110,6 +119,10 @@ export const facultades = pgTable("facultades", {
   puntosCorrecta: real("puntos_correcta").notNull().default(1),
   puntosIncorrecta: real("puntos_incorrecta").notNull().default(0),
   plan: jsonb("plan").$type<Plan>().notNull(),
+  /** Sobre 100. */
+  notaMinima: smallint("nota_minima").notNull().default(51),
+  cupos: integer("cupos"),
+  oficial: jsonb("oficial").$type<Oficial>(),
 }, (t) => [unique("facultades_por_instituto").on(t.institutoId, t.nombre), unique("facultades_ref").on(t.institutoId, t.id), aislado()]);
 
 export const simulacros = pgTable("simulacros", {
@@ -123,6 +136,7 @@ export const simulacros = pgTable("simulacros", {
   minutos: smallint("minutos").notNull(),
   puntosCorrecta: real("puntos_correcta").notNull(),
   puntosIncorrecta: real("puntos_incorrecta").notNull(),
+  notaMinima: smallint("nota_minima").notNull().default(51),
   mezclar: boolean("mezclar").notNull().default(true),
   /** En un programado, las respuestas correctas se ven recién al cerrar: si no, quien entrega primero podría pasarlas. */
   claveAlCerrar: boolean("clave_al_cerrar").notNull().default(true),

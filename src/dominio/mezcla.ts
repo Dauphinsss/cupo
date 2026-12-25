@@ -19,6 +19,15 @@ export function barajar<T>(lista: readonly T[], r: () => number): T[] {
   return s;
 }
 
+const textoDe = (o: unknown) => (typeof o === "string" ? o : (o as { texto?: string }).texto ?? "");
+
+/** Orden al azar de las opciones. «Ninguno» se queda al final, como en un examen de papel. */
+export function barajarOpciones(opciones: readonly unknown[], r: () => number): number[] {
+  const n = /^ningun[oa]( de (los|las) anteriores)?\.?$/i.test(textoDe(opciones.at(-1)).trim()) ? opciones.length - 1 : opciones.length;
+  const orden = barajar(Array.from({ length: n }, (_, i) => i), r);
+  return n < opciones.length ? [...orden, n] : orden;
+}
+
 export type EnVersion<T> = T & { orden: number[] };
 
 /**
@@ -32,7 +41,7 @@ export function versionDe<T extends { materia: string; opciones: unknown[] }>(pr
     const suyas = preguntas.filter((p) => p.materia === m);
     return (mezclar ? barajar(suyas, r) : suyas).map((p) => {
       const base = p.opciones.map((_, i) => i);
-      return { ...p, orden: mezclar ? barajar(base, r) : base };
+      return { ...p, orden: mezclar ? barajarOpciones(p.opciones, r) : base };
     });
   });
 }

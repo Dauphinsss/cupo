@@ -91,7 +91,9 @@ export function Lienzo({ sala, filtro, senalado, alSenalar, describir }: {
 
   const en = (e: React.PointerEvent) => {
     const r = lienzo.current!.getBoundingClientRect();
-    const col = Math.floor((e.clientX - r.left) / lado), fila = Math.floor((e.clientY - r.top) / lado);
+    // En monitores grandes la página está ampliada: se pasa de píxeles de pantalla a los del dibujo.
+    const k = (ancho || r.width) / r.width;
+    const col = Math.floor(((e.clientX - r.left) * k) / lado), fila = Math.floor(((e.clientY - r.top) * k) / lado);
     return col >= 0 && col < columnas && fila >= 0 ? ([...alumnos.current.keys()][fila * columnas + col] ?? null) : null;
   };
   const elegido = senalado ? alumnos.current.get(senalado) : undefined;

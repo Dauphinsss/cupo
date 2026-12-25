@@ -1,3 +1,4 @@
+import { Facultades } from "@/portada/Facultades";
 import { Formula } from "@/portada/Formula";
 import { ProveedorMovimiento } from "@/portada/movimiento";
 import { Portada, type PreguntaMuestra } from "@/portada/Portada";
@@ -43,6 +44,7 @@ export default function Pagina() {
             { materia: "Química", numero: 45, texto: <><Formula>{"n = \\dfrac{90\\ \\text{g}}{18\\ \\text{g/mol}} = 5\\ \\text{mol}"}</Formula>. Dividiste entre 30, que no es la masa molar del agua.</> },
           ]}
         />
+        <Facultades />
         <Sala />
         <Analisis />
         <Cierre />

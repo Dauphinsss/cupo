@@ -17,6 +17,7 @@ const plan = z
 const regla = {
   minutos: z.number("Escribe cuántos minutos dura.").int("Los minutos van sin decimales.").min(1, "Debe durar al menos 1 minuto.").max(600, "Puede durar hasta 600 minutos."),
   puntosCorrecta: z.number("Escribe cuánto vale cada correcta.").positive("Cada correcta debe valer más de 0.").max(100, "Cada correcta puede valer hasta 100 puntos."),
+  notaMinima: z.number("Escribe la nota mínima.").int("La nota mínima va sin decimales.").min(1, "La nota mínima va de 1 a 100.").max(100, "La nota mínima va de 1 a 100."),
   puntosIncorrecta: z.number("Escribe cuánto resta cada incorrecta, o 0.").min(0, "La resta se escribe sin signo menos.").max(100, "Cada incorrecta puede restar hasta 100 puntos."),
 };
 
@@ -97,7 +98,7 @@ export async function crearSimulacro(db: Base, s: Sesion, d: z.output<typeof dat
   const [sim] = await db
     .insert(simulacros)
     .values({
-      institutoId: s.institutoId, facultadId: d.facultadId, titulo: d.titulo, modo: d.modo, mezclar: d.mezclar, claveAlCerrar: d.claveAlCerrar, minutos: d.minutos, puntosCorrecta: d.puntosCorrecta, puntosIncorrecta: d.puntosIncorrecta,
+      institutoId: s.institutoId, facultadId: d.facultadId, titulo: d.titulo, modo: d.modo, mezclar: d.mezclar, claveAlCerrar: d.claveAlCerrar, minutos: d.minutos, puntosCorrecta: d.puntosCorrecta, puntosIncorrecta: d.puntosIncorrecta, notaMinima: d.notaMinima,
       abre: programado ? enBolivia(d.abre) : new Date(), cierra: programado ? enBolivia(d.cierra) : null,
     })
     .returning({ id: simulacros.id });

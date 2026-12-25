@@ -92,7 +92,7 @@ test.describe("panel del docente", () => {
     await page.getByLabel("Título").fill(`Simulacro ${marca}`);
     await page.getByRole("combobox", { name: "Facultad" }).selectOption({ label: "Medicina" });
     await expect(page.getByLabel("Minutos")).toHaveValue("90");
-    await expect(page.getByText("El examen tendrá 40 preguntas.")).toBeVisible();
+    await expect(page.getByText("El examen tendrá 20 preguntas.")).toBeVisible();
     await page.getByLabel(/^Ecología/).fill("150");
     await page.getByRole("button", { name: "Crear simulacro" }).click();
     await expect(page.locator("form [role=alert]")).toHaveText(/^No alcanzan las preguntas activas\. Biología, Ecología: faltan \d+\.$/);

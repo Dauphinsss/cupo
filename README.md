@@ -4,7 +4,7 @@ Simulacros de examen de ingreso para institutos preuniversitarios de Cochabamba.
 
 ![Portada de Cupo: un alumno dibujado con los círculos de una hoja de respuestas, junto a un examen que se responde solo](docs/capturas/portada.jpg)
 
-> Es un proyecto independiente. No pertenece a ninguna universidad. Los institutos, alumnos y puntajes son inventados, y los formatos por facultad son ejemplos: hay que confirmarlos con la convocatoria.
+> Es un proyecto independiente. No pertenece a ninguna universidad. Los institutos, alumnos y puntajes son inventados. Los formatos parten de las [convocatorias 2027](docs/convocatorias-2027.md) y dicen qué publicó cada facultad y qué propuso Cupo.
 
 ## Probarlo
 
@@ -27,9 +27,9 @@ Para ver la sala en vivo con movimiento, usa el simulador de la sección [Desarr
 
 | Alumno | Instituto |
 | --- | --- |
-| Elige facultad y rinde, con mapa de preguntas y marcadas para revisar | Banco de preguntas con fórmulas e imágenes |
+| Ve cuántos días faltan para su examen, y practica 10 preguntas o rinde el completo | Banco de preguntas con fórmulas e imágenes |
 | Sigue respondiendo sin internet, incluso si recarga la página | Importa desde Excel o CSV, con los errores de cada fila antes de guardar |
-| Ve puntaje, resultado por materia y tema, tiempo por pregunta y explicación | Arma exámenes por cantidad de preguntas por tema, mezclados para cada alumno |
+| Ve su nota sobre 100, si pasó la mínima, el resultado por tema y la explicación de cada pregunta | Arma exámenes por cantidad de preguntas por tema, mezclados para cada alumno |
 | Repasa lo que falló al día siguiente, a los 3 días, a la semana y a los 16 días | Sala en vivo: quién empezó, por dónde va y quién se quedó sin señal |
 | Aparece en el ranking con apodo, nunca con su nombre | Análisis de cada pregunta, temas flojos por alumno e informe en PDF |
 
@@ -59,6 +59,10 @@ Para ver la sala en vivo con movimiento, usa el simulador de la sección [Desarr
 
 **Las respuestas correctas se abren al cerrar el simulacro.** Si se vieran al entregar, el primero en terminar podría pasarlas. En las prácticas se ven al instante, y el docente puede cambiarlo.
 
+**Los formatos dicen de dónde salen.** Cada facultad guarda su fuente, la fecha en que se revisó y dos listas: lo confirmado y lo propuesto. Así el instituto sabe qué verificar cuando sale una convocatoria nueva.
+
+**En celular se usa con el pulgar.** El menú va abajo y las preguntas también cambian al deslizar de lado. Ese gesto solo cuenta si es claramente horizontal, para no estorbar al bajar. En monitores grandes la aplicación crece entera.
+
 **El análisis no opina sin datos.** La discriminación compara al 27 % con mejor nota y al 27 % con peor nota, sin contar la propia pregunta. Pide al menos 10 exámenes, y un solo alumno de diferencia no alcanza para dudar de la clave. Si el docente corrige una respuesta, los exámenes ya entregados se recalculan.
 
 ## Prueba de carga
@@ -80,7 +84,7 @@ El método completo está en [docs/carga.md](docs/carga.md). Se repite con `npm 
 
 | Prueba | Qué cubre | Resultado |
 | --- | --- | --- |
-| Unitarias | Puntaje, análisis, mezcla, repaso, importación, el examen con cortes simulados y el cálculo de cada pregunta numérica | 276 de 276 |
+| Unitarias | Puntaje, análisis, mezcla, repaso, importación, el examen con cortes simulados y el cálculo de cada pregunta numérica | 470 de 470 |
 | Integración, con PostgreSQL real | Que un instituto no pueda leer ni cambiar nada de otro en ninguna tabla, inicios repetidos, envíos viejos, entregas tardías, recalificación | 108 de 108 |
 | Navegador, contra la versión de Docker | Rendir con corte de internet y recarga sin señal, sala en vivo, importación, PDF, teclado, toque en celular y accesibilidad (WCAG AA con axe) | 43 pasan; 3 no aplican a ese tamaño de pantalla |
 
@@ -103,7 +107,7 @@ npm run dev         # http://localhost:3300
 | `npm run lint` y `npm run typecheck` | Reglas y tipos |
 
 ```
-contenido/        133 preguntas propias; las numéricas traen el cálculo que las verifica
+contenido/        277 preguntas propias, con el cálculo que verifica las numéricas, y los formatos 2027
 drizzle/          migraciones
 src/dominio/      reglas puras: puntaje, mezcla, análisis, repaso, reloj, importación
 src/examen/       el examen en el navegador, con y sin internet
@@ -124,6 +128,6 @@ Las variables para publicarlo están en [.env.example](.env.example).
 
 ## Contenido y créditos
 
-Las preguntas son originales. No se copiaron exámenes de ninguna universidad.
+Las preguntas son originales. De los exámenes publicados por la universidad se tomó la estructura y el nivel, no los enunciados.
 
 La foto del Tunari es de [Rolando Claure](https://commons.wikimedia.org/wiki/File:Panorama_urbano_con_el_Cerro_Tunari,_Cochabamba.jpg), con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es); aquí aparece dibujada con círculos, y esa adaptación conserva la misma licencia. Las demás fotos son de Unsplash y los videos de Mixkit. La lista completa está en [docs/CREDITOS.md](docs/CREDITOS.md).

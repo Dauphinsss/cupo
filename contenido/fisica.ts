@@ -5,7 +5,16 @@ const m = materia("Física");
 const { con, num, frac } = m;
 const g = 10;
 
+const V = "Vectores";
+num(V, "Dos fuerzas perpendiculares de 6 N y 8 N actúan sobre un cuerpo. ¿Cuánto vale su resultante?", [10, 14, 2, 48], "N", () => Math.hypot(6, 8), R`$\sqrt{6^2 + 8^2} = 10$ N. Solo se suman directo si apuntan hacia el mismo lado.`);
+num(V, "Un vector de 20 unidades forma 60° con el eje horizontal. ¿Cuánto vale su componente horizontal?", [10, 17.3, 20, 5], "", () => 20 * Math.cos(Math.PI / 3), R`$20 \cos 60° = 20 \cdot 0{,}5 = 10$.`);
+num(V, R`¿Cuál es el producto escalar de $\vec{a} = (2, 3)$ y $\vec{b} = (4, -1)$?`, [5, 11, 8, 24], "", () => 2 * 4 + 3 * -1, R`$2 \cdot 4 + 3 \cdot (-1) = 5$. El resultado es un número, no un vector.`);
+con(V, "Si el producto escalar de dos vectores no nulos es cero, ¿cómo son?", ["Perpendiculares", "Paralelos", "Iguales", "Opuestos"], R`$\vec{a} \cdot \vec{b} = ab\cos\theta$, y el coseno es cero cuando el ángulo es de 90°.`);
+con(V, "¿Cuál de estas magnitudes es un vector?", ["Velocidad", "Masa", "Temperatura", "Tiempo"], "Para describir una velocidad hace falta decir también hacia dónde. Las otras quedan completas con un número y su unidad.");
+
 const C = "Cinemática";
+num(C, R`Se lanza una pelota en horizontal a 12 m/s desde 20 m de altura. ¿A qué distancia de la base cae? Usa $g = 10\ \text{m/s}^2$.`, [24, 12, 40, 240], "m", () => 12 * Math.sqrt((2 * 20) / g), R`Tarda en caer $\sqrt{\frac{40}{10}} = 2$ s. En ese tiempo avanza $12 \cdot 2 = 24$ m.`);
+num(C, "Una rueda da 30 vueltas por minuto. ¿Cuál es su período?", [2, 0.5, 30, 60], "s", () => 60 / 30, "Da 30 vueltas en 60 segundos, así que cada una toma 2 segundos.");
 num(C, R`Un auto parte del reposo y acelera a $3\ \text{m/s}^2$. ¿Qué distancia recorre en 4 segundos?`, [24, 12, 36, 48], "m", () => 0.5 * 3 * 4 ** 2, R`$d = \frac{1}{2}at^2 = \frac{1}{2} \cdot 3 \cdot 16 = 24$ m.`);
 num(C, "Un ciclista va a 18 km/h. ¿Cuál es su rapidez en metros por segundo?", [5, 64.8, 1.8, 10], "m/s", () => (18 * 1000) / 3600, R`$18 \cdot \frac{1000}{3600} = 5$ m/s. De km/h a m/s se divide entre 3,6.`);
 num(C, R`Se suelta una piedra desde 45 m de altura. ¿Cuánto tarda en llegar al suelo? Usa $g = 10\ \text{m/s}^2$.`, [3, 4.5, 9, 2], "s", () => Math.sqrt((2 * 45) / g), R`De $h = \frac{1}{2}gt^2$ sale $t = \sqrt{\frac{90}{10}} = 3$ s.`);

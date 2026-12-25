@@ -34,6 +34,9 @@ export function calificar(preguntas: readonly Calificable[], respuestas: Readonl
   };
 }
 
+/** Nota sobre 100, sin decimales, como la publican las facultades. */
+export const notaDe = (puntaje: number, maximo: number) => (maximo > 0 ? Math.round((puntaje / maximo) * 100) : 0);
+
 /** Temas donde más falla, con al menos `minimo` preguntas vistas para no juzgar por una sola. */
 export function temasFlojos(temas: readonly Grupo[], minimo = 2, cuantos = 5): (Grupo & { porcentaje: number })[] {
   return temas

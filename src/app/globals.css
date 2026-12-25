@@ -7,7 +7,10 @@
   --pizarra: #0f3a33;
   --lapiz: #ffc531;
   --error: #d3223a;
-  --margen: clamp(20px, 4.6vw, 72px);
+  --margen: clamp(16px, 4.6vw, 72px);
+  /* En monitores grandes la aplicación crece entera, en vez de quedar chiquita en el centro. */
+  --escala: 1;
+  --alto: calc(100svh / var(--escala));
   --titular: var(--f-titular), system-ui, sans-serif;
   --t-peso: 600;
   --t-espacio: -0.035em;
@@ -36,7 +39,20 @@ img, video, canvas { display: block; }
 :focus-visible { outline: 4px solid var(--lapiz); outline-offset: 3px; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+@media (min-width: 1800px) { :root { --escala: 1.15; } }
+@media (min-width: 2200px) { :root { --escala: 1.32; } }
+@media (min-width: 2800px) { :root { --escala: 1.6; } }
+
+/* Entre páginas: la que sale se va rápido y la que entra sube un poco. El encabezado no se mueve. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(.sale) { animation: 110ms ease-out both desvanece reverse; }
+::view-transition-new(.entra) { animation: 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both llega; }
+::view-transition-group(pestana) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1); }
+@keyframes desvanece { from { opacity: 0; } }
+@keyframes llega { from { opacity: 0; transform: translateY(14px); } }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

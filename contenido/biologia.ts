@@ -13,6 +13,10 @@ num(C, "Una célula de 46 cromosomas se divide por mitosis. ¿Cuántos cromosoma
 num(C, "Una célula de 46 cromosomas se divide por meiosis. ¿Cuántos cromosomas tiene cada gameto?", [23, 46, 92, 12], "", () => (46 * 2) / 4, "Se duplican una vez y se reparten en dos divisiones, entre cuatro células.");
 con(C, "¿Cuál es la función de los ribosomas?", ["Fabricar proteínas", "Digerir desechos", "Guardar agua", "Copiar el ADN"], "Los ribosomas leen el ARN mensajero y unen los aminoácidos en ese orden.");
 
+con(C, "¿Qué organelo modifica, empaca y envía las proteínas?", ["Aparato de Golgi", "Mitocondria", "Lisosoma", "Cloroplasto"], "Recibe las proteínas del retículo, las termina y las manda en vesículas a su destino.");
+con(C, "¿Qué moléculas forman la doble capa de la membrana celular?", ["Fosfolípidos", "Ácidos nucleicos", "Azúcares simples", "Sales minerales"], "Tienen una parte que se acerca al agua y otra que la evita, y por eso se ordenan en dos capas.");
+con(C, "¿Qué transporte a través de la membrana gasta energía de la célula?", ["El transporte activo", "La difusión simple", "La ósmosis", "La difusión facilitada"], "Lleva sustancias de donde hay menos a donde hay más, y para eso gasta ATP.");
+
 const G = "Genética";
 num(G, "En el cruce Aa × Aa, ¿qué porcentaje de la descendencia se espera que sea aa?", [25, 50, 75, 100], "%", () => { let k = 0; for (const x of "Aa") for (const y of "Aa") if (x + y === "aa") k++; return (k / 4) * 100; }, "Las combinaciones son AA, Aa, aA y aa: una de cuatro.");
 con(G, "Una cadena de ADN dice A-T-G-C-C. ¿Cuál es su cadena complementaria?", ["T-A-C-G-G", "A-T-G-C-C", "U-A-C-G-G", "T-A-G-C-C"], "La A va con la T y la G con la C. El uracilo aparece en el ARN, no en el ADN.");

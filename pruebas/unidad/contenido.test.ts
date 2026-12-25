@@ -5,16 +5,16 @@ import { errorDeFormula } from "../../src/dominio/importacion";
 const cerca = (a: number, b: number) => Math.abs(a - b) <= Math.max(1e-9, Math.abs(b) * 1e-6);
 
 describe("banco de preguntas", () => {
-  it("tiene al menos 120, con 30 o más por materia", () => {
-    expect(semillas.length).toBeGreaterThanOrEqual(120);
-    for (const m of ["Matemáticas", "Física", "Química", "Biología"]) expect(semillas.filter((p) => p.materia === m).length, m).toBeGreaterThanOrEqual(30);
+  it("tiene al menos 240, con 15 o más por materia", () => {
+    expect(semillas.length).toBeGreaterThanOrEqual(240);
+    for (const m of new Set(semillas.map((p) => p.materia))) expect(semillas.filter((p) => p.materia === m).length, m).toBeGreaterThanOrEqual(15);
   });
   it("no repite enunciados", () => expect(new Set(semillas.map((p) => p.enunciado)).size).toBe(semillas.length));
 
   describe.each(semillas.map((p) => [p.enunciado.slice(0, 70), p] as const))("%s", (_, p) => {
     it("está completa y sus fórmulas se entienden", () => {
-      expect(p.opciones).toHaveLength(4);
-      expect(new Set(p.opciones).size).toBe(4);
+      expect([4, 5]).toContain(p.opciones.length);
+      expect(new Set(p.opciones).size).toBe(p.opciones.length);
       expect(p.explicacion.length).toBeGreaterThan(8);
       for (const t of [p.enunciado, p.explicacion, ...p.opciones]) expect(errorDeFormula(t), t).toBeNull();
     });

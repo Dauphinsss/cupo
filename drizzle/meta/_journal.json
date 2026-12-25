@@ -22,6 +22,13 @@
       "when": 1798156867927,
       "tag": "0002_clave_al_cerrar",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798159631964,
+      "tag": "0003_convocatorias",
+      "breakpoints": true
     }
   ]
 }

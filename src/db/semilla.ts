@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { preguntasListas } from "../../contenido";
+import { formatos } from "../../contenido/umss";
 import { apodoAlAzar } from "../dominio/apodos";
 import { azar } from "../dominio/mezcla";
 import { calificar } from "../dominio/puntaje";
@@ -41,37 +42,40 @@ async function instituto(db: Base, datos: { slug: string; nombre: string; color:
   }
   const pregs = await db.insert(e.preguntas).values(filas).returning();
 
-  // Formatos de ejemplo. Cada instituto los cambia según la convocatoria de su facultad.
-  const plan = (cuotas: Record<string, number>) => tms.flatMap((t) => { const c = cuotas[mats.find((m) => m.id === t.materiaId)!.nombre] ?? 0; return c ? [{ temaId: t.id, cantidad: c }] : []; });
-  const facs = await db.insert(e.facultades).values([
-    { institutoId, nombre: "Ciencias y Tecnología", minutos: 120, puntosCorrecta: 1, puntosIncorrecta: 0, plan: plan({ Matemáticas: 4, Física: 2, Química: 2 }) },
-    { institutoId, nombre: "Medicina", minutos: 90, puntosCorrecta: 1, puntosIncorrecta: 0.25, plan: plan({ Biología: 4, Química: 3, Física: 1 }) },
-    { institutoId, nombre: "Ciencias Económicas", minutos: 45, puntosCorrecta: 1, puntosIncorrecta: 0, plan: plan({ Matemáticas: 4 }) },
-  ]).returning();
+  const facs = await db.insert(e.facultades).values(formatos.map((f) => ({
+    institutoId, nombre: f.nombre, minutos: f.minutos, puntosCorrecta: 1, puntosIncorrecta: 0, notaMinima: f.notaMinima, cupos: f.cupos, oficial: f.oficial,
+    plan: Object.entries(f.plan).flatMap(([m, ts]) => Object.entries(ts).map(([tema, cantidad]) => ({ temaId: temaDe(m, tema).id, cantidad }))),
+  }))).returning();
+  const facultad = (nombre: string) => facs.find((f) => f.nombre === nombre)!;
 
-  const sortear = (f: (typeof facs)[number]) => f.plan.flatMap(({ temaId, cantidad }) => {
+  const sortear = (plan: e.Plan) => plan.flatMap(({ temaId, cantidad }) => {
     const l = pregs.filter((p) => p.temaId === temaId);
     const s = [];
     while (s.length < cantidad && l.length) s.push(l.splice(Math.floor(r() * l.length), 1)[0]!);
     return s;
   });
-  const crear = async (f: (typeof facs)[number], titulo: string, modo: "practica" | "programado", abre: number, cierra: number | null, claveAlCerrar = true) => {
-    const [s] = await db.insert(e.simulacros).values({ institutoId, facultadId: f.id, titulo, modo, abre: new Date(abre), cierra: cierra ? new Date(cierra) : null, minutos: f.minutos, puntosCorrecta: f.puntosCorrecta, puntosIncorrecta: f.puntosIncorrecta, claveAlCerrar }).returning();
-    const ps = sortear(f);
+  const crear = async (f: (typeof facs)[number], titulo: string, modo: "practica" | "programado", abre: number, cierra: number | null, claveAlCerrar = true, corta = false) => {
+    const [s] = await db.insert(e.simulacros).values({ institutoId, facultadId: f.id, titulo, modo, abre: new Date(abre), cierra: cierra ? new Date(cierra) : null, minutos: corta ? 15 : f.minutos, puntosCorrecta: f.puntosCorrecta, puntosIncorrecta: f.puntosIncorrecta, notaMinima: f.notaMinima, claveAlCerrar }).returning();
+    // La corta lleva una pregunta por tema, hasta diez, repartidas entre las materias.
+    const salto = Math.max(1, f.plan.length / 10);
+    const ps = sortear(corta ? f.plan.filter((_, i) => Math.floor(i / salto) !== Math.floor((i - 1) / salto)).slice(0, 10).map((p) => ({ ...p, cantidad: 1 })) : f.plan);
     await db.insert(e.simulacroPreguntas).values(ps.map((p, orden) => ({ institutoId, simulacroId: s!.id, preguntaId: p.id, orden })));
     return { ...s!, preguntas: ps };
   };
 
   const hoy = Date.now();
   const enPunto = (dias: number, h: number) => { const d = new Date(hoy + dias * DIA); d.setUTCHours(h + 4, 0, 0, 0); return d.getTime(); };
-  for (const f of facs) await crear(f, `Práctica de ${f.nombre}`, "practica", hoy - 40 * DIA, null);
+  for (const f of facs) {
+    await crear(f, `Práctica corta de ${f.nombre}`, "practica", hoy - 41 * DIA, null, true, true);
+    await crear(f, `Práctica completa de ${f.nombre}`, "practica", hoy - 40 * DIA, null);
+  }
   const pasados = [
-    await crear(facs[0]!, "Primer simulacro de Tecnología", "programado", enPunto(-21, 8), enPunto(-21, 12)),
-    await crear(facs[1]!, "Primer simulacro de Medicina", "programado", enPunto(-14, 8), enPunto(-14, 12)),
-    await crear(facs[0]!, "Segundo simulacro de Tecnología", "programado", enPunto(-7, 8), enPunto(-7, 12)),
+    await crear(facultad("Ciencias y Tecnología"), "Primer simulacro de Tecnología", "programado", enPunto(-21, 8), enPunto(-21, 12)),
+    await crear(facultad("Medicina"), "Primer simulacro de Medicina", "programado", enPunto(-14, 8), enPunto(-14, 12)),
+    await crear(facultad("Ciencias y Tecnología"), "Segundo simulacro de Tecnología", "programado", enPunto(-7, 8), enPunto(-7, 12)),
   ];
-  await crear(facs[0]!, "Simulacro general abierto", "programado", hoy - HORA, hoy + 30 * DIA, false);
-  await crear(facs[1]!, "Segundo simulacro de Medicina", "programado", enPunto(7, 8), enPunto(7, 12));
+  await crear(facultad("Ciencias y Tecnología"), "Simulacro general abierto", "programado", hoy - HORA, hoy + 30 * DIA, false);
+  await crear(facultad("Medicina"), "Segundo simulacro de Medicina", "programado", enPunto(7, 8), enPunto(7, 12));
 
   const usados = new Set<string>();
   const nombre = () => { for (;;) { const n = `${NOMBRES[Math.floor(r() * NOMBRES.length)]} ${APELLIDOS[Math.floor(r() * APELLIDOS.length)]}`; if (!usados.has(n)) { usados.add(n); return n; } } };

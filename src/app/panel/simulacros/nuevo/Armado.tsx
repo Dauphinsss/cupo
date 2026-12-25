@@ -7,7 +7,7 @@ import s from "../../panel.module.css";
 import { crear } from "./acciones";
 
 type Facultad = Regla & { id: string; nombre: string; plan: { temaId: string; cantidad: number }[] };
-const reglaDe = ({ minutos, puntosCorrecta, puntosIncorrecta }: Facultad): Regla => ({ minutos, puntosCorrecta, puntosIncorrecta });
+const reglaDe = ({ minutos, puntosCorrecta, puntosIncorrecta, notaMinima }: Facultad): Regla => ({ minutos, puntosCorrecta, puntosIncorrecta, notaMinima });
 
 export function Armado({ facultades, arbol, fechas }: { facultades: Facultad[]; arbol: MateriaConteo[]; fechas: { abre: string; cierra: string } }) {
   const router = useRouter();
@@ -64,7 +64,7 @@ export function Armado({ facultades, arbol, fechas }: { facultades: Facultad[]; 
       </div>
       <div className="bloque">
         <Plan arbol={arbol} valor={cantidades} alCambiar={(c) => { setCantidades(c); setError(null); }} />
-        <p className={`suave ${s.pie}`}>Empieza con el formato de la facultad, que es un ejemplo. Compáralo con la convocatoria vigente.</p>
+        <p className={`suave ${s.pie}`}>Empieza con el formato de la facultad. Compáralo con la convocatoria vigente.</p>
       </div>
       {error && <p className="aviso mal" role="alert">{error}</p>}
       <div className="fila-botones"><button className="boton" disabled={espera}>{espera ? "Sorteando preguntas" : "Crear simulacro"}</button></div>

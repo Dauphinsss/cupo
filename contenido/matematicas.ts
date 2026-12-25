@@ -1,8 +1,17 @@
 import { materia } from "./base";
 import { triangulo } from "./figuras";
 const R = String.raw;
-const m = materia("Matemáticas");
-const { con, num, frac } = m;
+const algebra = materia("Aritmética y Álgebra");
+const geometria = materia("Geometría y Trigonometría");
+let { con, num, frac } = algebra;
+
+const N = "Aritmética";
+num(N, "¿Cuál es el máximo común divisor de 84 y 126?", [42, 21, 14, 252], "", () => { let a = 84, b = 126; while (b) [a, b] = [b, a % b]; return a; }, R`$84 = 2^2 \cdot 3 \cdot 7$ y $126 = 2 \cdot 3^2 \cdot 7$. Lo común es $2 \cdot 3 \cdot 7 = 42$.`);
+num(N, "Un bus sale cada 12 minutos y otro cada 18. Si salen juntos a las 8:00, ¿cuántos minutos pasan hasta que vuelven a salir juntos?", [36, 30, 216, 6], "min", () => { let k = 1; while (k % 12 || k % 18) k++; return k; }, R`Es el mínimo común múltiplo: $12 = 2^2 \cdot 3$ y $18 = 2 \cdot 3^2$, entonces $2^2 \cdot 3^2 = 36$.`);
+num(N, "Si 6 obreros terminan una obra en 10 días, ¿en cuántos días la terminan 4 obreros al mismo ritmo?", [15, 6.7, 12, 20], "días", () => (6 * 10) / 4, "Con menos obreros se tarda más: es una proporción inversa. La obra pide 60 días de trabajo de un obrero, y 60 entre 4 son 15.");
+num(N, "Se reparten 720 Bs entre dos hermanos en la razón 4 a 5. ¿Cuánto recibe el que menos recibe?", [320, 400, 360, 180], "Bs", () => (720 * 4) / (4 + 5), R`Son 9 partes de $\frac{720}{9} = 80$ Bs. Al menor le tocan 4: 320 Bs.`);
+num(N, R`¿Cuánto vale $\dfrac{3}{4} - \dfrac{1}{2} \cdot \dfrac{1}{2}$?`, [0.5, 0.125, 0.25, 1], "", () => 3 / 4 - (1 / 2) * (1 / 2), R`Primero se multiplica: $\frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}$. Luego $\frac{3}{4} - \frac{1}{4} = \frac{1}{2}$.`);
+num(N, "¿Cuántos divisores positivos tiene el número 60?", [12, 8, 10, 6], "", () => { let k = 0; for (let i = 1; i <= 60; i++) if (60 % i === 0) k++; return k; }, R`$60 = 2^2 \cdot 3 \cdot 5$, así que tiene $3 \cdot 2 \cdot 2 = 12$ divisores.`);
 
 const A = "Álgebra";
 num(A, R`Si $3x - 7 = 2x + 5$, ¿cuánto vale $x$?`, [12, -2, 2, 5], "", () => (5 + 7) / (3 - 2), R`Pasando términos: $3x - 2x = 5 + 7$, entonces $x = 12$.`);
@@ -22,6 +31,7 @@ num(F, "Un cultivo empieza con 500 bacterias y se duplica cada 3 horas. ¿Cuánt
 num(F, R`¿Cuál es el valor mínimo de $y = x^2 - 6x + 5$?`, [-4, 5, 3, -9], "", () => Math.min(...Array.from({ length: 201 }, (_, i) => (i / 20) ** 2 - 6 * (i / 20) + 5)), R`El vértice está en $x = 3$, y ahí $y = 9 - 18 + 5 = -4$.`);
 con(F, R`¿Para qué valores de $x$ existe $\sqrt{4 - x^2}$ en los números reales?`, [R`$-2 \le x \le 2$`, R`$x \ge 2$`, R`$x \le 4$`, R`$x \ge 0$`], R`Hace falta que $4 - x^2 \ge 0$, es decir $x^2 \le 4$.`);
 
+({ con, num, frac } = geometria);
 const G = "Geometría";
 num(G, "Los catetos de un triángulo rectángulo miden 9 cm y 12 cm. ¿Cuánto mide la hipotenusa?", [15, 21, 10.5, 13], "cm", () => Math.hypot(9, 12), R`$\sqrt{9^2 + 12^2} = \sqrt{225} = 15$.`, triangulo);
 num(G, R`El perímetro de un círculo es $10\pi$ cm. ¿Cuál es su área?`, [25, 100, 10, 50], (n) => R`$${n}\pi$ cm²`, () => (10 / 2) ** 2, R`De $2\pi r = 10\pi$ sale $r = 5$. El área es $\pi r^2 = 25\pi$.`);
@@ -40,6 +50,15 @@ frac(T, "¿Cuántos radianes son 150°?", [[R`$\frac{5\pi}{6}$`, 5 / 6], [R`$\fr
 frac(T, R`¿Cuál es el período de $y = 3\operatorname{sen}(4x)$?`, [[R`$\frac{\pi}{2}$`, 0.5], [R`$2\pi$`, 2], [R`$4\pi$`, 4], [R`$\frac{3\pi}{4}$`, 0.75]], () => 2 / 4, R`El período es $\frac{2\pi}{4} = \frac{\pi}{2}$. El 3 cambia la altura de la onda, no su período.`);
 num(T, "Dos lados de un triángulo miden 5 cm y 8 cm, y forman un ángulo de 60°. ¿Cuánto mide el tercer lado?", [7, 9, 6, 13], "cm", () => Math.sqrt(25 + 64 - 2 * 5 * 8 * Math.cos(Math.PI / 3)), R`Ley de cosenos: $c^2 = 25 + 64 - 2 \cdot 5 \cdot 8 \cdot \frac{1}{2} = 49$, entonces $c = 7$.`);
 
+const L = "Recta y circunferencia";
+num(L, R`¿Cuál es la pendiente de la recta que pasa por $(1, 2)$ y $(4, 11)$?`, [3, 9, 0.33, -3], "", () => (11 - 2) / (4 - 1), R`$m = \frac{11 - 2}{4 - 1} = 3$.`);
+con(L, R`¿Cuál es la ecuación de la recta de pendiente 2 que pasa por $(0, -3)$?`, [R`$y = 2x - 3$`, R`$y = -3x + 2$`, R`$y = 2x + 3$`, R`$y = -2x - 3$`], R`En $y = mx + b$, la pendiente es $m = 2$ y el corte con el eje $y$ es $b = -3$.`);
+con(L, R`¿Cuál de estas rectas es perpendicular a $y = 2x + 1$?`, [R`$y = -\frac{1}{2}x + 4$`, R`$y = 2x - 5$`, R`$y = -2x + 1$`, R`$y = \frac{1}{2}x$`], R`Dos rectas son perpendiculares si sus pendientes multiplicadas dan $-1$: $2 \cdot \left(-\frac{1}{2}\right) = -1$.`);
+num(L, R`¿Cuál es la distancia del punto $(3, 4)$ a la recta $3x + 4y - 5 = 0$?`, [4, 20, 5, 25], "", () => Math.abs(3 * 3 + 4 * 4 - 5) / Math.hypot(3, 4), R`$\frac{|9 + 16 - 5|}{\sqrt{3^2 + 4^2}} = \frac{20}{5} = 4$.`);
+num(L, "Un ángulo inscrito en una circunferencia abarca un arco de 110°. ¿Cuánto mide el ángulo?", [55, 110, 220, 70], (n) => `${n}°`, () => 110 / 2, "El ángulo inscrito mide la mitad del arco que abarca.");
+num(L, "Desde un punto a 13 cm del centro de una circunferencia de radio 5 cm se traza una tangente. ¿Cuánto mide hasta el punto de contacto?", [12, 8, 18, 14], "cm", () => Math.sqrt(13 ** 2 - 5 ** 2), R`El radio y la tangente forman un ángulo recto: $\sqrt{169 - 25} = 12$ cm.`);
+
+({ con, num, frac } = algebra);
 const P = "Probabilidad y conteo";
 frac(P, "Se lanzan dos dados. ¿Cuál es la probabilidad de que sumen 7?", [[R`$\frac{1}{6}$`, 1 / 6], [R`$\frac{1}{12}$`, 1 / 12], [R`$\frac{7}{36}$`, 7 / 36], [R`$\frac{1}{36}$`, 1 / 36]], () => { let k = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === 7) k++; return k / 36; }, R`Hay 6 parejas que suman 7 entre 36 posibles: $\frac{6}{36} = \frac{1}{6}$.`);
 num(P, "¿Cuántos grupos distintos de 3 personas se pueden formar con 8 personas?", [56, 336, 24, 512], "", () => { let k = 0; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) k++; return k; }, R`El orden no importa: $\binom{8}{3} = \frac{8 \cdot 7 \cdot 6}{3 \cdot 2 \cdot 1} = 56$.`);
@@ -48,4 +67,4 @@ num(P, "¿Cuántos números de tres cifras distintas se forman con 1, 2, 3, 4 y 
 frac(P, "Una bolsa tiene 4 bolitas rojas y 6 azules. Se sacan dos sin devolver la primera. ¿Cuál es la probabilidad de que ambas sean rojas?", [[R`$\frac{2}{15}$`, 2 / 15], [R`$\frac{4}{25}$`, 4 / 25], [R`$\frac{2}{5}$`, 2 / 5], [R`$\frac{1}{6}$`, 1 / 6]], () => { let k = 0, n = 0; for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) if (a !== b) { n++; if (a < 4 && b < 4) k++; } return k / n; }, R`$\frac{4}{10} \cdot \frac{3}{9} = \frac{12}{90} = \frac{2}{15}$.`);
 num(P, "¿Cuál es la mediana de 4, 9, 2, 7, 11 y 5?", [6, 7, 5, 6.5], "", () => { const s = [4, 9, 2, 7, 11, 5].sort((a, b) => a - b); return (s[2]! + s[3]!) / 2; }, "Ordenados son 2, 4, 5, 7, 9 y 11. La mediana es el promedio de los dos del centro, 5 y 7.");
 
-export default m.lista;
+export default [...algebra.lista, ...geometria.lista];

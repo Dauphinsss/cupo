@@ -41,6 +41,11 @@ describe("versión de cada alumno", () => {
     expect(v.slice(0, 20).every((q) => q.materia === "A")).toBe(true);
     for (const q of v) expect([...q.orden].sort()).toEqual([0, 1, 2, 3]);
   });
+  it("deja «Ninguno» al final, y mezcla igual en el navegador y en el servidor", () => {
+    const texto = [{ materia: "A", opciones: ["1", "2", "3", "4", "Ninguno"] }];
+    const objeto = [{ materia: "A", opciones: ["1", "2", "3", "4", "Ninguno"].map((t) => ({ texto: t })) }];
+    for (let s = 0; s < 30; s++) { const o = versionDe(texto, s)[0]!.orden; expect(o[4]).toBe(4); expect(versionDe(objeto, s)[0]!.orden).toEqual(o); }
+  });
   it("sin mezclar deja todo igual", () => expect(versionDe(lista, 5, false).map((q) => q.id)).toEqual(lista.map((q) => q.id)));
 });
 

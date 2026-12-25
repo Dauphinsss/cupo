@@ -20,7 +20,7 @@ export default async function Facultades() {
         </div>
         <Link href="/panel/facultades/nueva" className="boton">Agregar una facultad</Link>
       </div>
-      <p className="aviso ojo">Los formatos que vienen cargados son ejemplos, no los oficiales. Confírmalos con la convocatoria de cada facultad, que puede cambiar de una gestión a otra.</p>
+      <p className="aviso">Vienen con lo que publicó cada facultad para 2027. Al abrir uno verás qué está confirmado y qué propuso Cupo. Revísalo si sale una convocatoria nueva.</p>
       <ul className={s.lista}>
         {lista.map((f) => (
           <li key={f.id}>

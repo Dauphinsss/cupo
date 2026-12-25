@@ -3,6 +3,13 @@ const R = String.raw;
 const m = materia("Química");
 const { con, num } = m;
 
+const N = "Nomenclatura";
+con(N, R`¿Cómo se llama el compuesto $\text{Fe}_2\text{O}_3$?`, ["Óxido de hierro (III)", "Óxido de hierro (II)", "Hidróxido férrico", "Peróxido de hierro"], R`Son tres oxígenos con $-2$, que suman $-6$. Cada hierro aporta $+3$.`);
+con(N, "¿Cuál es la fórmula del hidróxido de calcio?", [R`$\text{Ca(OH)}_2$`, R`$\text{CaOH}$`, R`$\text{CaO}$`, R`$\text{Ca}_2\text{OH}$`], R`El calcio tiene $+2$ y cada grupo $\text{OH}$ tiene $-1$: hacen falta dos.`);
+con(N, R`¿Qué tipo de compuesto es el $\text{H}_2\text{SO}_4$?`, ["Ácido oxácido", "Ácido hidrácido", "Hidróxido", "Óxido"], "Lleva hidrógeno, un no metal y oxígeno. Los hidrácidos no tienen oxígeno.");
+con(N, R`¿Cómo se llama la sal $\text{Na}_2\text{SO}_4$?`, ["Sulfato de sodio", "Sulfuro de sodio", "Sulfito de sodio", "Bisulfato de sodio"], "Viene del ácido sulfúrico, y la terminación «ico» cambia a «ato». El sulfuro no lleva oxígeno.");
+con(N, "¿Cuál de estas fórmulas corresponde a un peróxido?", [R`$\text{H}_2\text{O}_2$`, R`$\text{H}_2\text{O}$`, R`$\text{CO}_2$`, R`$\text{MgO}$`], R`En los peróxidos dos oxígenos están unidos entre sí, y cada uno tiene número de oxidación $-1$.`);
+
 const A = "Estructura atómica";
 num(A, "Un átomo tiene número atómico 17 y número de masa 35. ¿Cuántos neutrones tiene?", [18, 17, 35, 52], "", () => 35 - 17, R`Neutrones $= A - Z = 35 - 17 = 18$.`);
 num(A, R`El calcio tiene número atómico 20. ¿Cuántos electrones tiene el ion $\text{Ca}^{2+}$?`, [18, 20, 22, 2], "", () => 20 - 2, "La carga 2+ indica que perdió dos electrones: quedan 18.");

@@ -22,6 +22,8 @@ export default async function Entrar() {
         <Link href="/" className={s.marca}>Cup<i /></Link>
         <h1>Entrar</h1>
         <Formulario institutos={lista} />
+      </div>
+      <video className={s.video} src="/media/mesa-desde-arriba.mp4" poster="/media/mesa-desde-arriba.webp" autoPlay muted loop playsInline aria-hidden="true" />
         {process.env.DEMO !== "0" && (
           <div className={s.prueba}>
             <h2>Solo quiero probar</h2>
@@ -32,8 +34,6 @@ export default async function Entrar() {
             </div>
           </div>
         )}
-      </div>
-      <video className={s.video} src="/media/mesa-desde-arriba.mp4" poster="/media/mesa-desde-arriba.webp" autoPlay muted loop playsInline aria-hidden="true" />
     </main>
   );
 }

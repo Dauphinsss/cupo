@@ -44,7 +44,7 @@ const sinFallas = async (pagina: Page) => {
 
 test("la sala muestra el avance de un alumno sin recargar", async ({ page, browser }) => {
   await probarComo(page, "docente");
-  const id = await enlaceA(page, "Práctica de Medicina");
+  const id = await enlaceA(page, "Práctica corta de Medicina");
   await page.goto(`/panel/simulacros/${id}`);
   await expect(page.getByText("En vivo, con la hora del servidor")).toBeVisible();
   const marca = await page.evaluate(() => { (window as unknown as { intacta: boolean }).intacta = true; return true; });
@@ -69,7 +69,7 @@ test("la sala muestra el avance de un alumno sin recargar", async ({ page, brows
 
 test("si se corta la conexión, la sala lo avisa y se pone al día al volver", async ({ page, browser }) => {
   await probarComo(page, "docente");
-  const id = await enlaceA(page, "Práctica de Ciencias Económicas");
+  const id = await enlaceA(page, "Práctica corta de Ciencias Económicas");
   const canal = `**/api/simulacros/${id}/sala`;
   await page.clock.install();
   await page.goto(`/panel/simulacros/${id}`);
@@ -110,7 +110,7 @@ test("si se corta la conexión, la sala lo avisa y se pone al día al volver", a
 
 test("un alumno no puede mirar la sala ni bajar informes", async ({ browser, page }) => {
   await probarComo(page, "docente");
-  const id = await enlaceA(page, "Práctica de Medicina");
+  const id = await enlaceA(page, "Práctica corta de Medicina");
   await page.goto("/panel/alumnos");
   const ficha = (await page.locator("a[href^='/panel/alumnos/']").first().getAttribute("href"))!.split("/").pop();
   const a = await invitado(browser);

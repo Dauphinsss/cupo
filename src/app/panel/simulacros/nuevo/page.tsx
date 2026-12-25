@@ -23,7 +23,7 @@ export default async function Nuevo() {
       {facs.length === 0 ? (
         <p className="aviso ojo">Primero crea el formato de una facultad. <Link href="/panel/facultades/nueva">Crear formato</Link></p>
       ) : (
-        <Armado arbol={arbol} fechas={sugerido()} facultades={facs.map((f) => ({ id: f.id, nombre: f.nombre, minutos: f.minutos, puntosCorrecta: f.puntosCorrecta, puntosIncorrecta: f.puntosIncorrecta, plan: f.plan }))} />
+        <Armado arbol={arbol} fechas={sugerido()} facultades={facs.map((f) => ({ id: f.id, nombre: f.nombre, minutos: f.minutos, puntosCorrecta: f.puntosCorrecta, puntosIncorrecta: f.puntosIncorrecta, notaMinima: f.notaMinima, plan: f.plan }))} />
       )}
     </>
   );

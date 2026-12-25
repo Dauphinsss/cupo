@@ -136,7 +136,9 @@ function Rindiendo({ motor }: { motor: MotorExamen }) {
     }).catch(() => {});
   }, [lista]);
 
+  const [hacia, setHacia] = useState(0);
   const ir = useCallback((n: number) => {
+    setHacia(Math.sign(n - motor.leer().actual));
     motor.ir(n);
     cuerpo.current?.focus({ preventScroll: true });
     if (cuerpo.current && cuerpo.current.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: "instant" });
@@ -159,6 +161,17 @@ function Rindiendo({ motor }: { motor: MotorExamen }) {
     addEventListener("keydown", tecla);
     return () => removeEventListener("keydown", tecla);
   }, [motor, ir]);
+
+  // Deslizar de lado cambia de pregunta. Solo cuenta un gesto claramente horizontal: hacia abajo la página se mueve normal.
+  const dedo = useRef<{ x: number; y: number } | null>(null);
+  const bajar = (e: React.TouchEvent) => { const t = e.touches[0]!; dedo.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; };
+  const soltar = (e: React.TouchEvent) => {
+    const d = dedo.current, t = e.changedTouches[0]!;
+    dedo.current = null;
+    if (!d) return;
+    const dx = t.clientX - d.x;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(t.clientY - d.y) * 2.2) ir(v.actual + (dx < 0 ? 1 : -1));
+  };
 
   if (v.fase === "error")
     return (
@@ -201,7 +214,7 @@ function Rindiendo({ motor }: { motor: MotorExamen }) {
       </header>
       <div className={s.mesa}>
         <main className={s.hoja}>
-          <div ref={cuerpo} tabIndex={-1} className={s.pregunta} key={p.id}>
+          <div ref={cuerpo} tabIndex={-1} className={s.pregunta} key={p.id} data-hacia={hacia} onTouchStart={bajar} onTouchEnd={soltar}>
             <div className={s.sobre}>
               <h1><span>Pregunta {v.actual + 1}</span> <small>de {total}, {p.materia}</small></h1>
               <button type="button" className={s.marcar} aria-pressed={!!r?.marcada} onClick={() => motor.marcar(p.id)}>{r?.marcada ? "Marcada para revisar" : "Marcar para revisar"}</button>
@@ -281,7 +294,7 @@ function Reloj({ motor }: { motor: MotorExamen }) {
 function Mapa({ v, ir }: { v: Vista; ir: (n: number) => void }) {
   const materias = [...new Set(v.preguntas.map((p) => p.materia))];
   return (
-    <div className={s.mapa}>
+    <div className={s.mapa} data-denso={v.preguntas.length > 60}>
       {materias.map((m) => (
         <section key={m} aria-label={m}>
           <h2>{m}</h2>

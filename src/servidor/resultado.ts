@@ -13,7 +13,7 @@ export type Puesto = { lugar: number; apodo: string; puntaje: number; ms: number
 export function leerResultado(ses: Sesion, intentoId: string) {
   return conInstituto(ses.institutoId, async (db) => {
     const [f] = await db
-      .select({ i: intentos, s: simulacros, facultad: facultades.nombre })
+      .select({ i: intentos, s: simulacros, facultad: facultades.nombre, cupos: facultades.cupos })
       .from(intentos)
       .innerJoin(simulacros, eq(simulacros.id, intentos.simulacroId))
       .innerJoin(facultades, eq(facultades.id, simulacros.facultadId))
@@ -38,7 +38,7 @@ export function leerResultado(ses: Sesion, intentoId: string) {
     const nota = calificar(lista, new Map(lista.map((p) => [p.id, p.opcion])), f.s);
     // Mientras otros rinden, se ve el puntaje pero no qué respuestas estaban bien.
     const ocultaHasta = claveOcultaHasta(f.s, new Date());
-    return { intento: f.i, simulacro: f.s, facultad: f.facultad, ocultaHasta, lista: ocultaHasta ? [] : lista, nota, ranking: await ranking(db, f.s.id, ses.usuarioId) };
+    return { intento: f.i, simulacro: f.s, facultad: f.facultad, cupos: f.cupos, ocultaHasta, lista: ocultaHasta ? [] : lista, nota, ranking: await ranking(db, f.s.id, ses.usuarioId) };
   });
 }
 
