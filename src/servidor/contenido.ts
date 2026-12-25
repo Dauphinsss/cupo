@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { asc, eq } from "drizzle-orm";
 import { type Base, conInstituto } from "@/db/cliente";
-import { materias, preguntas, simulacroPreguntas, simulacros, temas } from "@/db/esquema";
+import { materias, preguntas, simulacroPreguntas, temas } from "@/db/esquema";
 import type { Calificable } from "@/dominio/puntaje";
 import { aHtml } from "@/dominio/texto";
 
@@ -57,6 +57,3 @@ async function armar(db: Base, simulacroId: string): Promise<Copia> {
   const json = JSON.stringify(lista);
   return { json, claves: filas.map((f) => ({ id: f.id, correcta: f.correcta, materia: f.materia, tema: f.tema })) };
 }
-
-export const versionActual = async (db: Base, simulacroId: string) =>
-  (await db.select({ version: simulacros.version }).from(simulacros).where(eq(simulacros.id, simulacroId)))[0]?.version;

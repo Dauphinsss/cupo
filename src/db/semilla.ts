@@ -55,8 +55,8 @@ async function instituto(db: Base, datos: { slug: string; nombre: string; color:
     while (s.length < cantidad && l.length) s.push(l.splice(Math.floor(r() * l.length), 1)[0]!);
     return s;
   });
-  const crear = async (f: (typeof facs)[number], titulo: string, modo: "practica" | "programado", abre: number, cierra: number | null) => {
-    const [s] = await db.insert(e.simulacros).values({ institutoId, facultadId: f.id, titulo, modo, abre: new Date(abre), cierra: cierra ? new Date(cierra) : null, minutos: f.minutos, puntosCorrecta: f.puntosCorrecta, puntosIncorrecta: f.puntosIncorrecta }).returning();
+  const crear = async (f: (typeof facs)[number], titulo: string, modo: "practica" | "programado", abre: number, cierra: number | null, claveAlCerrar = true) => {
+    const [s] = await db.insert(e.simulacros).values({ institutoId, facultadId: f.id, titulo, modo, abre: new Date(abre), cierra: cierra ? new Date(cierra) : null, minutos: f.minutos, puntosCorrecta: f.puntosCorrecta, puntosIncorrecta: f.puntosIncorrecta, claveAlCerrar }).returning();
     const ps = sortear(f);
     await db.insert(e.simulacroPreguntas).values(ps.map((p, orden) => ({ institutoId, simulacroId: s!.id, preguntaId: p.id, orden })));
     return { ...s!, preguntas: ps };
@@ -70,7 +70,7 @@ async function instituto(db: Base, datos: { slug: string; nombre: string; color:
     await crear(facs[1]!, "Primer simulacro de Medicina", "programado", enPunto(-14, 8), enPunto(-14, 12)),
     await crear(facs[0]!, "Segundo simulacro de Tecnología", "programado", enPunto(-7, 8), enPunto(-7, 12)),
   ];
-  await crear(facs[0]!, "Simulacro general abierto", "programado", hoy - HORA, hoy + 30 * DIA);
+  await crear(facs[0]!, "Simulacro general abierto", "programado", hoy - HORA, hoy + 30 * DIA, false);
   await crear(facs[1]!, "Segundo simulacro de Medicina", "programado", enPunto(7, 8), enPunto(7, 12));
 
   const usados = new Set<string>();

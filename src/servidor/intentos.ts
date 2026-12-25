@@ -5,7 +5,7 @@ import { z } from "zod";
 import { type Base, conInstituto, publico } from "@/db/cliente";
 import { institutos, intentos, repasos, respuestas, sesiones, simulacros, usuarios } from "@/db/esquema";
 import { calificar } from "@/dominio/puntaje";
-import { limiteDe, momentoDe, TOLERANCIA_MS } from "@/dominio/reloj";
+import { claveOcultaHasta, limiteDe, momentoDe, TOLERANCIA_MS } from "@/dominio/reloj";
 import { alFallar } from "@/dominio/repaso";
 import { copiaDe, paseDe } from "./contenido";
 import { Fallo, type Sesion } from "./sesion";
@@ -25,11 +25,16 @@ export type Inicio = {
   ahora: number; limite: number; respuestas: Cambio[];
 };
 
+const ADELANTO_MS = 1000;
+
 /** `entregadoId` avisa que ya lo rindió. No es un error: si lo fuera, la transacción se desharía y el cierre se perdería. */
 export async function empezar(db: Base, s: Sesion, simulacroId: string, ahora = new Date()): Promise<Inicio | { entregadoId: string }> {
   const [sim] = await db.select().from(simulacros).where(eq(simulacros.id, simulacroId));
   if (!sim) throw new Fallo(404, "Este simulacro no existe.");
-  if (ahora < sim.abre) throw new Fallo(425, "Todavía no empieza.", "temprano");
+  // La página empieza sola a la hora exacta y los relojes se desvían unos milisegundos: se acepta hasta un segundo antes,
+  // pero el tiempo corre desde la apertura.
+  if (sim.abre.getTime() - ahora.getTime() > ADELANTO_MS) throw new Fallo(425, "Todavía no empieza.", "temprano");
+  const inicio = ahora < sim.abre ? sim.abre : ahora;
 
   const [ultimo] = await db.select().from(intentos).where(and(eq(intentos.simulacroId, simulacroId), eq(intentos.alumnoId, s.usuarioId))).orderBy(desc(intentos.numero)).limit(1);
   const vigente = ultimo && !ultimo.entregado && momentoDe(ahora, ultimo.limite) !== "cerrado";
@@ -44,7 +49,7 @@ export async function empezar(db: Base, s: Sesion, simulacroId: string, ahora = 
     // Si el alumno toca dos veces, o abre dos pestañas, el segundo intento cae sobre el primero.
     [it] = await db
       .insert(intentos)
-      .values({ institutoId: s.institutoId, simulacroId, alumnoId: s.usuarioId, numero: (ultimo?.numero ?? 0) + 1, semilla: randomInt(2 ** 31 - 1), inicio: ahora, visto: ahora, limite: limiteDe(ahora, sim.minutos, sim.cierra) })
+      .values({ institutoId: s.institutoId, simulacroId, alumnoId: s.usuarioId, numero: (ultimo?.numero ?? 0) + 1, semilla: randomInt(2 ** 31 - 1), inicio, visto: ahora, limite: limiteDe(inicio, sim.minutos, sim.cierra) })
       .onConflictDoUpdate({ target: [intentos.simulacroId, intentos.alumnoId, intentos.numero], set: { visto: ahora } })
       .returning();
   }
@@ -105,7 +110,7 @@ export async function entregar(db: Base, s: Sesion, intentoId: string, cambios: 
 /** Califica y cierra. Si ya estaba cerrado no hace nada, así que se puede repetir sin riesgo. */
 export async function cerrarIntento(db: Base, intentoId: string, ahora = new Date()) {
   const [it] = await db
-    .select({ id: intentos.id, institutoId: intentos.institutoId, alumnoId: intentos.alumnoId, simulacroId: intentos.simulacroId, limite: intentos.limite, entregado: intentos.entregado, version: simulacros.version, puntosCorrecta: simulacros.puntosCorrecta, puntosIncorrecta: simulacros.puntosIncorrecta })
+    .select({ id: intentos.id, institutoId: intentos.institutoId, alumnoId: intentos.alumnoId, simulacroId: intentos.simulacroId, limite: intentos.limite, entregado: intentos.entregado, version: simulacros.version, modo: simulacros.modo, claveAlCerrar: simulacros.claveAlCerrar, cierra: simulacros.cierra, puntosCorrecta: simulacros.puntosCorrecta, puntosIncorrecta: simulacros.puntosIncorrecta })
     .from(intentos)
     .innerJoin(simulacros, eq(simulacros.id, intentos.simulacroId))
     .where(eq(intentos.id, intentoId))
@@ -121,12 +126,48 @@ export async function cerrarIntento(db: Base, intentoId: string, ahora = new Dat
     .where(eq(intentos.id, intentoId));
   const falladas = claves.filter((c) => marcadas.get(c.id) !== c.correcta);
   if (falladas.length) {
-    const p = alFallar(ahora);
+    // No vuelve antes de que se puedan ver las respuestas.
+    const p = alFallar(new Date(Math.max(ahora.getTime(), claveOcultaHasta(it, ahora)?.getTime() ?? 0)));
     await db
       .insert(repasos)
       .values(falladas.map((c) => ({ institutoId: it.institutoId, alumnoId: it.alumnoId, preguntaId: c.id, ...p })))
       .onConflictDoUpdate({ target: [repasos.alumnoId, repasos.preguntaId], set: { escalon: p.escalon, toca: sql`least(${repasos.toca}, excluded.toca)` } });
   }
+}
+
+/**
+ * El docente corrigió cuál es la respuesta: se recalculan los exámenes ya entregados que tienen esa pregunta.
+ * Quien ahora la tiene bien deja de repasarla, y quien la tiene mal empieza a hacerlo.
+ */
+export async function recalificar(db: Base, preguntaId: string, ahora = new Date()) {
+  const r = await db.execute<{ id: string }>(sql`
+    update intentos i
+    set correctas = x.bien, incorrectas = x.mal,
+        puntaje = round(greatest(0, x.bien * s.puntos_correcta - x.mal * s.puntos_incorrecta)::numeric, 2)
+    from simulacros s, (
+      select e.id, count(*) filter (where r.opcion = p.correcta)::int as bien, count(*) filter (where r.opcion <> p.correcta)::int as mal
+      from intentos e
+      join simulacro_preguntas sp on sp.simulacro_id = e.simulacro_id and sp.pregunta_id = ${preguntaId}
+      left join respuestas r on r.intento_id = e.id
+      left join preguntas p on p.id = r.pregunta_id
+      group by e.id
+    ) x
+    where x.id = i.id and s.id = i.simulacro_id and i.entregado is not null
+    returning i.id`);
+  const ultimas = sql`(
+    select distinct on (i.alumno_id) i.alumno_id, i.instituto_id, r.opcion is not distinct from p.correcta as bien
+    from intentos i
+    join simulacro_preguntas sp on sp.simulacro_id = i.simulacro_id and sp.pregunta_id = ${preguntaId}
+    join preguntas p on p.id = sp.pregunta_id
+    left join respuestas r on r.intento_id = i.id and r.pregunta_id = p.id
+    where i.entregado is not null
+    order by i.alumno_id, i.entregado desc)`;
+  await db.execute(sql`delete from repasos d using ${ultimas} u where u.bien and d.alumno_id = u.alumno_id and d.pregunta_id = ${preguntaId}`);
+  await db.execute(sql`
+    insert into repasos (instituto_id, alumno_id, pregunta_id, escalon, toca)
+    select u.instituto_id, u.alumno_id, ${preguntaId}, 0, ${alFallar(ahora).toca} from ${ultimas} u where not u.bien
+    on conflict (alumno_id, pregunta_id) do nothing`);
+  return r.rows.length;
 }
 
 /** Cierra los exámenes que nadie entregó y borra invitados y sesiones viejas. Corre cada 30 segundos. */

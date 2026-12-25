@@ -15,6 +15,13 @@
       "when": 1798154408828,
       "tag": "0001_rol_de_la_aplicacion",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798156867927,
+      "tag": "0002_clave_al_cerrar",
+      "breakpoints": true
     }
   ]
 }

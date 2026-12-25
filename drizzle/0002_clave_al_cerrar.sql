@@ -1,0 +1,1 @@
+ALTER TABLE "simulacros" ADD COLUMN "clave_al_cerrar" boolean DEFAULT true NOT NULL;

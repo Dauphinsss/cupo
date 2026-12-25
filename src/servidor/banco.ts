@@ -6,6 +6,7 @@ import type { Base } from "@/db/cliente";
 import { esUuid } from "@/db/cliente";
 import { imagenes, materias, preguntas, respuestas, simulacroPreguntas, simulacros, temas } from "@/db/esquema";
 import { errorDeFormula, type FilaBuena, type FilaLeida, leerCsv, revisarFilas } from "@/dominio/importacion";
+import { recalificar } from "./intentos";
 import { Fallo, type Sesion } from "./sesion";
 
 export type Respuesta<T = object> = ({ bien: true } & T) | { bien: false; error: string };
@@ -154,6 +155,7 @@ export async function guardarPregunta(db: Base, s: Sesion, id: string | null, d:
   }
   await db.update(preguntas).set(valores).where(eq(preguntas.id, id));
   await renovarSimulacros(db, id);
+  if (antes!.correcta !== d.correcta) await recalificar(db, id);
   if (antes!.imagenId && antes!.imagenId !== d.imagenId) await borrarImagenSuelta(db, antes!.imagenId);
   return id;
 }

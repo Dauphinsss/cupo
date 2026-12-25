@@ -7,11 +7,18 @@ export const LATIDO_MS = 10_000;
 export const limiteDe = (inicio: Date, minutos: number, cierra: Date | null) =>
   new Date(Math.min(inicio.getTime() + minutos * 60_000, cierra?.getTime() ?? Infinity));
 
+/** Lo que puede tardar en llegar una entrega hecha justo a la hora. */
+const MARGEN_MS = 5000;
+
 export type Momento = "a-tiempo" | "tarde" | "cerrado";
 export const momentoDe = (ahora: Date, limite: Date): Momento => {
   const paso = ahora.getTime() - limite.getTime();
-  return paso <= 2000 ? "a-tiempo" : paso <= TOLERANCIA_MS ? "tarde" : "cerrado";
+  return paso <= MARGEN_MS ? "a-tiempo" : paso <= TOLERANCIA_MS ? "tarde" : "cerrado";
 };
+
+/** Hasta cuándo no se muestran las correctas, o `null` si ya se pueden ver. */
+export const claveOcultaHasta = (s: { modo: string; claveAlCerrar: boolean; cierra: Date | null }, ahora: Date) =>
+  s.modo === "programado" && s.claveAlCerrar && s.cierra && s.cierra > ahora ? s.cierra : null;
 
 const dos = (n: number) => String(n).padStart(2, "0");
 export function enReloj(ms: number) {

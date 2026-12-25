@@ -35,6 +35,7 @@ export const datosSimulacro = z
     abre: z.string(),
     cierra: z.string(),
     mezclar: z.boolean(),
+    claveAlCerrar: z.boolean(),
     ...regla,
     plan,
   })
@@ -96,7 +97,7 @@ export async function crearSimulacro(db: Base, s: Sesion, d: z.output<typeof dat
   const [sim] = await db
     .insert(simulacros)
     .values({
-      institutoId: s.institutoId, facultadId: d.facultadId, titulo: d.titulo, modo: d.modo, mezclar: d.mezclar, minutos: d.minutos, puntosCorrecta: d.puntosCorrecta, puntosIncorrecta: d.puntosIncorrecta,
+      institutoId: s.institutoId, facultadId: d.facultadId, titulo: d.titulo, modo: d.modo, mezclar: d.mezclar, claveAlCerrar: d.claveAlCerrar, minutos: d.minutos, puntosCorrecta: d.puntosCorrecta, puntosIncorrecta: d.puntosIncorrecta,
       abre: programado ? enBolivia(d.abre) : new Date(), cierra: programado ? enBolivia(d.cierra) : null,
     })
     .returning({ id: simulacros.id });

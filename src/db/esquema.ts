@@ -124,6 +124,8 @@ export const simulacros = pgTable("simulacros", {
   puntosCorrecta: real("puntos_correcta").notNull(),
   puntosIncorrecta: real("puntos_incorrecta").notNull(),
   mezclar: boolean("mezclar").notNull().default(true),
+  /** En un programado, las respuestas correctas se ven recién al cerrar: si no, quien entrega primero podría pasarlas. */
+  claveAlCerrar: boolean("clave_al_cerrar").notNull().default(true),
   /** Sube cuando cambia una pregunta: así la copia en memoria y la del navegador se renuevan. */
   version: integer("version").notNull().default(1),
 }, (t) => [
