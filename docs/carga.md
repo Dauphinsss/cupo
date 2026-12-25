@@ -45,4 +45,35 @@ Si algo no cuadra, el comando termina con error.
 
 ## Resultados
 
-Pendiente de medir con 1.500 alumnos y la máquina libre. Aquí va el contenido de `carga/salida/informe.md`, salga como salga.
+Fecha: 2026-12-25 00:22 UTC. 1.500 alumnos. Equipo: AMD Ryzen 7 4800H with Radeon Graphics, 16 hilos, 15 GB. k6, la web y la base compartieron la misma máquina.
+
+| Paso | Pedidos | Mitad (p50) | p95 | p99 | Máximo | Errores |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Abrir su página en la espera | 1.500 | 62 ms | 1,51 s | 1,87 s | 1,97 s | 0 |
+| Empezar | 1.500 | 4,14 s | 6,10 s | 6,30 s | 8,57 s | 0 |
+| Bajar las 80 preguntas | 1.500 | 3,59 s | 5,70 s | 6,27 s | 6,45 s | 0 |
+| Guardar una respuesta | 18.000 | 1,57 s | 3,08 s | 3,47 s | 4,19 s | 0 |
+| Latido | 4.500 | 2,18 s | 3,07 s | 3,24 s | 3,28 s | 0 |
+| Entregar y calificar | 1.500 | 1,90 s | 2,84 s | 3,08 s | 3,39 s | 0 |
+
+Desde la hora de inicio hasta tener las preguntas: 8,18 s la mitad de los alumnos, 8,63 s el 95 % y 8,94 s el último.
+
+Los 1.500 intentos quedaron registrados en 4,95 s, del primero al último.
+
+Mayor uso visto: web 9,3 núcleos y 1,34 GB, y base 6,9 núcleos y 182 MB.
+
+Comprobación en la base: 1.500 intentos, ninguno repetido, 1.500 entregados y 18.000 respuestas, todas iguales a la última que marcó cada alumno. Los puntajes coinciden.
+
+Pedidos con error: 0.
+
+### Qué dice
+
+- **No se perdió nada.** Ningún pedido falló, no hubo intentos repetidos y las 18.000 respuestas quedaron como las marcó cada alumno.
+- **El inicio hace fila.** Todos tenían las preguntas a los 9 segundos, no al instante. El tiempo de cada alumno corre desde que el servidor registra su inicio, y todos quedaron registrados en los primeros 5 segundos. Entonces cada uno perdió entre 3 y 9 segundos de un examen de dos horas.
+- **Guardar tardó más de un segundo**, pero el alumno no lo espera: la respuesta ya está en su dispositivo y el envío va por detrás.
+
+### Hasta dónde vale
+
+La misma computadora simuló a los 1.500 alumnos, atendió la web y movió la base. Con todo junto usó casi todos sus hilos, así que los tiempos incluyen esa competencia. Tampoco hubo red de por medio. Un servidor dedicado puede dar mejores tiempos, y uno gratuito o chico los dará peores: hay que medir de nuevo donde se publique.
+
+Lo siguiente que probaría es mandar las preguntas en la misma respuesta de «Empezar», para ahorrar la mitad de los pedidos en el momento más cargado.

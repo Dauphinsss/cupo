@@ -63,13 +63,28 @@ Para ver la sala en vivo con movimiento, usa el simulador de la sección [Desarr
 
 ## Prueba de carga
 
-Pendiente: falta la medición oficial con 1.500 alumnos.
+1.500 alumnos empiezan el mismo examen en el mismo instante, responden 12 preguntas cada uno y entregan a la vez. Medido con k6 el 24 de diciembre de 2026 en una sola computadora (Ryzen 7 4800H, 16 hilos), que además simulaba a los alumnos y movía la base.
+
+| Paso | Mitad (p50) | p95 | Máximo | Errores |
+| --- | ---: | ---: | ---: | ---: |
+| Empezar | 4,14 s | 6,10 s | 8,57 s | 0 de 1.500 |
+| Bajar las 80 preguntas | 3,59 s | 5,70 s | 6,45 s | 0 de 1.500 |
+| Guardar una respuesta | 1,57 s | 3,08 s | 4,19 s | 0 de 18.000 |
+| Entregar y calificar | 1,90 s | 2,84 s | 3,39 s | 0 de 1.500 |
+
+Al revisar la base había 1.500 intentos, ninguno repetido, y las 18.000 respuestas coincidían con lo que marcó cada alumno. No se perdió nada, pero el inicio no es instantáneo: el último tuvo las preguntas a los 8,9 segundos.
 
 El método completo está en [docs/carga.md](docs/carga.md). Se repite con `npm run carga`.
 
 ## Pruebas
 
-Unitarias, de integración contra PostgreSQL real y de navegador, con corte de internet incluido. Pendiente: anotar aquí el resultado sobre la versión de producción.
+| Prueba | Qué cubre | Resultado |
+| --- | --- | --- |
+| Unitarias | Puntaje, análisis, mezcla, repaso, importación, el examen con cortes simulados y el cálculo de cada pregunta numérica | 276 de 276 |
+| Integración, con PostgreSQL real | Que un instituto no pueda leer ni cambiar nada de otro en ninguna tabla, inicios repetidos, envíos viejos, entregas tardías, recalificación | 108 de 108 |
+| Navegador, contra la versión de Docker | Rendir con corte de internet y recarga sin señal, sala en vivo, importación, PDF, teclado, toque en celular y accesibilidad (WCAG AA con axe) | 43 pasan; 3 no aplican a ese tamaño de pantalla |
+
+Las pruebas de aislamiento recorren las tablas desde el catálogo de PostgreSQL: si alguien agrega una sin protección, fallan. La integración continua está en [ci.yml](.github/workflows/ci.yml) y todavía no ha corrido en GitHub, porque el repositorio no está publicado.
 
 ## Desarrollo
 
