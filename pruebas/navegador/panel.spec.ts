@@ -36,7 +36,7 @@ test.describe("panel del docente", () => {
     const imagen = page.locator('input[type="file"]');
     await imagen.setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("<svg onload=alert(1)>") });
     await page.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(page.locator("form [role=alert]")).toHaveText("El archivo no es una imagen PNG, JPG o WebP.");
+    await expect(page.locator("form [role=alert]")).toHaveText("Ese archivo no es una imagen. Prueba con una foto JPG o PNG.");
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
     await imagen.setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: png });
     await page.getByRole("button", { name: "Guardar cambios" }).click();

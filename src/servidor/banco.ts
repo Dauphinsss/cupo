@@ -129,6 +129,9 @@ export async function verPregunta(db: Base, id: string) {
   return { ...p, usos: usos!.n, respuestas: resp!.n };
 }
 
+/** Pone en fila a quienes agregan preguntas al mismo instituto: si no, dos a la vez recibirían el mismo código. Se suelta al terminar la transacción. */
+const enFila = (db: Base, institutoId: string) => db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${institutoId}, 1))`);
+
 async function siguienteCodigo(db: Base) {
   const [r] = await db.select({ n: sql<number>`coalesce(max(substring(${preguntas.codigo} from '^P-(\\d+)$')::int), 0)`.mapWith(Number) }).from(preguntas);
   return `P-${String(r!.n + 1).padStart(4, "0")}`;
@@ -143,6 +146,7 @@ export async function guardarPregunta(db: Base, s: Sesion, id: string | null, d:
   if (d.temaId && !(await db.select({ id: temas.id }).from(temas).where(eq(temas.id, d.temaId))).length) throw new Fallo(404, "Ese tema ya no existe.");
   if (d.imagenId && !(await db.select({ id: imagenes.id }).from(imagenes).where(eq(imagenes.id, d.imagenId))).length) throw new Fallo(404, "La imagen no se guardó. Vuelve a subirla.");
 
+  if (!id || !d.temaId) await enFila(db, s.institutoId);
   const codigo = d.codigo || antes?.codigo || (await siguienteCodigo(db));
   const [repetido] = await db.select({ id: preguntas.id }).from(preguntas).where(and(eq(preguntas.codigo, codigo), id ? ne(preguntas.id, id) : undefined));
   if (repetido) throw new Fallo(409, `El código ${codigo} ya lo usa otra pregunta.`);
@@ -241,6 +245,7 @@ export async function previsualizar(db: Base, tabla: unknown[][]): Promise<Previ
 }
 
 export async function importar(db: Base, s: Sesion, tabla: unknown[][]) {
+  await enFila(db, s.institutoId);
   const previa = await previsualizar(db, tabla);
   if (previa.error) throw new Fallo(422, previa.error);
   const buenas = previa.filas.flatMap((f) => (f.datos ? [f.datos] : []));

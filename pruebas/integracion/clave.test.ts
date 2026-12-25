@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Base, conInstituto, fondo } from "@/db/cliente";
-import { repasos, simulacros } from "@/db/esquema";
+import { preguntas, repasos, simulacros } from "@/db/esquema";
 import { guardarPregunta } from "@/servidor/banco";
 import { empezar, entregar, type Inicio } from "@/servidor/intentos";
 import { contestarRepaso, porRepasar } from "@/servidor/repaso";
@@ -62,4 +62,13 @@ it("al corregir la respuesta de una pregunta se recalculan los exámenes entrega
   expect([await nota(bien), await nota(casi), await nota(blanco)]).toEqual([[5, 1, 9.5], [6, 0, 12], [5, 0, 10]]);
   const repasa = async (s: Sesion) => (await todo.select().from(repasos).where(and(eq(repasos.alumnoId, s.usuarioId), eq(repasos.preguntaId, p.id)))).length;
   expect([await repasa(bien.s), await repasa(casi.s), await repasa(blanco.s)]).toEqual([1, 0, 1]);
+});
+
+it("varios docentes guardan preguntas a la vez y cada una recibe su propio código", async () => {
+  const s = x.alumno;
+  const nueva = (i: number) => en(s, (db) => guardarPregunta(db, s, null, { codigo: "", temaId: null, materiaNueva: "Materia nueva", temaNuevo: "Tema nuevo", enunciado: `Nueva ${i}`, imagenId: null, opciones: ["sí", "no"], correcta: 0, explicacion: "Porque sí." }));
+  const ids = await Promise.all(Array.from({ length: 8 }, (_, i) => nueva(i)));
+  const filas = await todo.select({ codigo: preguntas.codigo, temaId: preguntas.temaId }).from(preguntas).where(inArray(preguntas.id, ids));
+  expect(new Set(filas.map((f) => f.codigo)).size).toBe(8);
+  expect(new Set(filas.map((f) => f.temaId)).size).toBe(1);
 });
