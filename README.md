@@ -84,7 +84,7 @@ El método completo está en [docs/carga.md](docs/carga.md). Se repite con `npm 
 | Integración, con PostgreSQL real | Que un instituto no pueda leer ni cambiar nada de otro en ninguna tabla, inicios repetidos, envíos viejos, entregas tardías, recalificación | 108 de 108 |
 | Navegador, contra la versión de Docker | Rendir con corte de internet y recarga sin señal, sala en vivo, importación, PDF, teclado, toque en celular y accesibilidad (WCAG AA con axe) | 43 pasan; 3 no aplican a ese tamaño de pantalla |
 
-Las pruebas de aislamiento recorren las tablas desde el catálogo de PostgreSQL: si alguien agrega una sin protección, fallan. La integración continua está en [ci.yml](.github/workflows/ci.yml) y todavía no ha corrido en GitHub, porque el repositorio no está publicado.
+Las pruebas de aislamiento recorren las tablas desde el catálogo de PostgreSQL: si alguien agrega una sin protección, fallan. La integración continua está en [ci.yml](.github/workflows/ci.yml).
 
 ## Desarrollo
 
