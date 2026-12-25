@@ -1,0 +1,10 @@
+*
+!src
+!contenido
+!drizzle
+!public
+!docker/arranque.mjs
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json

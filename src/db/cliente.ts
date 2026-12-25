@@ -10,6 +10,8 @@ const global_ = globalThis as unknown as { fondo?: pg.Pool };
 export const fondo = (global_.fondo ??= new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? "postgres://cupo_app:cupo_app@localhost:5434/cupo",
   max: Number(process.env.DB_CONEXIONES ?? 20),
+  // Se quedan abiertas durante la espera: a la hora de empezar no hay que volver a conectarse.
+  idleTimeoutMillis: 5 * 60_000,
 }));
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

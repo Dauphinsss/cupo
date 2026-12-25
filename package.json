@@ -11,7 +11,13 @@
     "dev": "next dev --port 3300",
     "build": "next build",
     "start": "next start --port 3300",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:preparar": "esbuild src/db/preparar.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/preparar.mjs --external:pg-native --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "base": "docker compose -f docker-compose.dev.yml up -d --wait && tsx src/db/preparar.ts",
+    "lint": "biome check",
+    "prueba": "vitest run --project unidad",
+    "prueba:integracion": "vitest run --project integracion",
+    "carga": "node carga/correr.mjs"
   },
   "dependencies": {
     "@fontsource/outfit": "^5.3.1",

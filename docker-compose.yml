@@ -1,0 +1,62 @@
+# Todo Cupo con un comando: docker compose up --build
+# Después abre http://localhost:3300
+name: cupo
+
+x-imagen: &imagen
+  build: .
+  image: cupo:local
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cupo
+      POSTGRES_PASSWORD: ${DB_CLAVE:-cupo}
+      POSTGRES_DB: cupo
+    # La base no se publica: solo la alcanzan los otros servicios.
+    volumes: ["datos:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cupo -d cupo -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # Migra y carga los datos de ejemplo como dueño de la base, y termina.
+  preparar:
+    <<: *imagen
+    command: ["node", "preparar.mjs"]
+    environment:
+      DATABASE_URL_ADMIN: postgres://cupo:${DB_CLAVE:-cupo}@db:5432/cupo
+      APP_CLAVE: ${APP_CLAVE:-cupo_app}
+      DEMO_CLAVE: ${DEMO_CLAVE:-cupo-demo}
+      SEMBRAR: ${SEMBRAR:-1}
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Entra con un rol sin privilegios, al que PostgreSQL le aplica las políticas por fila.
+  web:
+    <<: *imagen
+    environment:
+      DATABASE_URL: postgres://cupo_app:${APP_CLAVE:-cupo_app}@db:5432/cupo
+      # Procesos de Node: vacío usa uno por núcleo, hasta 4. Las conexiones se reparten entre ellos.
+      PROCESOS: ${PROCESOS:-}
+      DB_CONEXIONES: ${DB_CONEXIONES:-40}
+      SECRETO: ${SECRETO:-}
+      DEMO: ${DEMO:-1}
+      HTTPS: ${HTTPS:-0}
+      KEEP_ALIVE_TIMEOUT: 65000
+    ports: ["${PUERTO:-3300}:3300"]
+    volumes: ["secretos:/secretos"]
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  datos:
+  secretos:

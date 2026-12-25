@@ -6,13 +6,14 @@ const ID = "sim";
 const preguntas = ["a", "b", "c"].map((id) => ({ id, materia: "Física", html: id, imagen: null, opciones: ["1", "2", "3", "4"] }));
 
 function escenario() {
-  const s = { red: true, estado: "abierto", guardadas: new Map<string, { opcion: number | null; secuencia: number }>(), envios: [] as unknown[][], entregado: false, demora: 0 };
+  const s = { red: true, estado: "abierto", guardadas: new Map<string, { opcion: number | null; secuencia: number }>(), envios: [] as unknown[][], entregado: false, demora: 0, temprano: 0 };
   const inicio = () => ({ intentoId: "int", semilla: 1, mezclar: false, version: 1, pase: "p", titulo: "T", ahora: Date.now(), limite: T0 + 600_000, respuestas: [...s.guardadas].map(([preguntaId, r]) => ({ preguntaId, marcada: false, tiempoMs: 0, ...r })) });
   const red = (async (url: string, o?: RequestInit) => {
     if (s.demora) await new Promise((r) => setTimeout(r, s.demora));
     if (!s.red) throw new TypeError("red");
     const cambios = o?.body ? JSON.parse(o.body as string).cambios : [];
     for (const c of cambios) if ((s.guardadas.get(c.preguntaId)?.secuencia ?? -1) < c.secuencia) s.guardadas.set(c.preguntaId, { opcion: c.opcion, secuencia: c.secuencia });
+    if (url.endsWith("/empezar") && s.temprano-- > 0) return Response.json({ error: "Todavía no empieza.", codigo: "temprano" }, { status: 425 });
     if (url.endsWith("/empezar")) return Response.json(inicio());
     if (url.includes("/contenido")) return Response.json(preguntas);
     if (url.endsWith("/entregar")) { s.entregado = true; return Response.json({ intentoId: "int" }); }
@@ -92,6 +93,13 @@ describe("examen en el navegador", () => {
     const antes = m.restante();
     vi.setSystemTime(T0 - 3_600_000);
     expect(m.restante()).toBeLessThanOrEqual(antes);
+    m.cerrar();
+  });
+
+  it("si llega un poco antes de la hora, insiste solo", async () => {
+    const { s, nuevo } = escenario(); s.temprano = 2; const m = nuevo();
+    const carga = m.cargar(); await vi.advanceTimersByTimeAsync(2100); await carga;
+    expect(m.vista.fase).toBe("rindiendo");
     m.cerrar();
   });
 

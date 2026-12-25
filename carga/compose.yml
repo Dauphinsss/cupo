@@ -1,0 +1,14 @@
+# Se suma a docker-compose.yml solo para la prueba de carga. Usa su propio proyecto y sus propios volúmenes.
+services:
+  web:
+    ports: !override ["${PUERTO_CARGA:-3390}:3300"]
+  k6:
+    image: grafana/k6:latest
+    profiles: [carga]
+    user: "0"
+    volumes: ["./carga:/carga"]
+    environment:
+      ALUMNOS: ${ALUMNOS:-1500}
+      INICIO: ${INICIO:-0}
+      SIMULACRO: ${SIMULACRO:-}
+    command: ["run", "--quiet", "/carga/simulacro.js"]

@@ -57,7 +57,7 @@ export class MotorExamen {
     const local = await this.almacen.leer(this.simulacroId).catch(() => undefined);
     try {
       const t = performance.now();
-      const r = await this.pedir<Inicio | { entregadoId: string }>(`/api/simulacros/${this.simulacroId}/empezar`, { method: "POST" });
+      const r = await this.pedirInicio();
       if ("entregadoId" in r) return await this.terminar(r.entregadoId);
       this.inicio = r;
       this.ajustarHora(r.ahora, t);
@@ -81,6 +81,18 @@ export class MotorExamen {
     this.emitir({ fase: this.entregando ? "entregando" : "rindiendo", titulo: this.inicio.titulo, preguntas: versionDe(this.crudas, this.inicio.semilla, this.inicio.mezclar), respuestas: new Map(this.respuestas), conexion: this.fallos ? "sin-conexion" : "guardado" });
     await this.persistir();
     this.programar(this.pendientes.size || this.entregando ? 50 : LATIDO_MS);
+  }
+
+  /** Si el reloj del celular se adelantó un poco, el servidor contesta «todavía no»: se espera y se insiste. */
+  private async pedirInicio() {
+    for (let i = 0; ; i++) {
+      try {
+        return await this.pedir<Inicio | { entregadoId: string }>(`/api/simulacros/${this.simulacroId}/empezar`, { method: "POST" });
+      } catch (e) {
+        if (!(e instanceof Rechazo) || e.codigo !== "temprano" || i >= 5) throw e;
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    }
   }
 
   private sumarLocales(l: Guardada) {

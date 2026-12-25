@@ -11,3 +11,4 @@ next-env.d.ts
 .DS_Store
 # El material original pesa más de 200 MB. Al repositorio van solo las versiones comprimidas.
 material/
+dist/
