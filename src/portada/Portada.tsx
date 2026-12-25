@@ -82,7 +82,8 @@ export function Portada({ preguntas }: { preguntas: PreguntaMuestra[] }) {
     return () => clearInterval(id);
   }, [corre]);
 
-  // Al marcar, la onda sale del círculo que se acaba de llenar.
+  // Al marcar, la onda sale del círculo que se acaba de llenar. Una sola vez por paso.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `paso` ya resume a los demás
   useEffect(() => {
     if (fase !== 1) return;
     const r = opciones.current[indice * 4 + (preguntas[indice]?.correcta ?? 0)]?.getBoundingClientRect();
@@ -97,9 +98,9 @@ export function Portada({ preguntas }: { preguntas: PreguntaMuestra[] }) {
       <canvas ref={lienzo} className={s.campo} aria-hidden="true" />
 
       <nav className={s.barra} aria-label="Principal">
-        <a href="#" className={s.marca} aria-label="Cupo, inicio">
+        <Link href="/" className={s.marca} aria-label="Cupo, inicio">
           Cup<Burbuja llena className={s.marcaO} />
-        </a>
+        </Link>
         <div className={s.enlaces}>
           <a href="#alumnos">Alumnos</a>
           <a href="#institutos">Institutos</a>

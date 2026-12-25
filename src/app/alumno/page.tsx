@@ -22,7 +22,8 @@ export default async function MisSimulacros({ searchParams }: PageProps<"/alumno
     const [r] = await db.select({ n: count() }).from(repasos).where(and(eq(repasos.alumnoId, ses.usuarioId), lte(repasos.toca, sql`now()`)));
     return { facs, sims, mios, repaso: r!.n };
   });
-  const elegida = d.facs.find((f) => f.id === facultad) ?? d.facs.find((f) => f.id === d.mios[0]?.facultadId) ?? d.facs[0]!;
+  const abiertos = (f: string) => d.sims.filter(({ s: x }) => x.facultadId === f && x.abre <= ahora && (!x.cierra || x.cierra > ahora)).length;
+  const elegida = d.facs.find((f) => f.id === facultad) ?? d.facs.find((f) => f.id === d.mios[0]?.facultadId) ?? [...d.facs].sort((a, b) => abiertos(b.id) - abiertos(a.id))[0]!;
   const visibles = d.sims.filter(({ s: x }) => x.facultadId === elegida.id).map((x) => {
     const suyos = d.mios.filter((m) => m.i.simulacroId === x.s.id);
     const abierto = suyos.find((m) => !m.i.entregado && m.i.limite > ahora);
@@ -34,12 +35,13 @@ export default async function MisSimulacros({ searchParams }: PageProps<"/alumno
 
   return (
     <>
-      <div className="entrada">
+      <div className={s.cima}>
         <div>
           <h1>¿Qué vas a rendir?</h1>
           <p>Elige tu facultad. Los formatos son ejemplos que define el instituto: revisa siempre la convocatoria oficial.</p>
+          <Apodo actual={ses.apodo} />
         </div>
-        <Apodo actual={ses.apodo} />
+        <img src="/media/cronometro-cuaderno.webp" alt="" width={1400} height={933} />
       </div>
       <nav className="pestanas" aria-label="Facultad">
         {d.facs.map((f) => <Link key={f.id} href={`/alumno?facultad=${f.id}`} aria-current={f.id === elegida.id} scroll={false}>{f.nombre}</Link>)}

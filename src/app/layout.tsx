@@ -17,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#dcf2e1" };
 
 export default function Raiz({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-BO" className={`${texto.variable} ${titular.variable}`}>
+    <html lang="es-BO" data-scroll-behavior="smooth" className={`${texto.variable} ${titular.variable}`}>
       <body>{children}</body>
     </html>
   );

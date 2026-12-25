@@ -56,10 +56,11 @@ export class MotorExamen {
   async cargar() {
     const local = await this.almacen.leer(this.simulacroId).catch(() => undefined);
     try {
+      const t = performance.now();
       const r = await this.pedir<Inicio | { entregadoId: string }>(`/api/simulacros/${this.simulacroId}/empezar`, { method: "POST" });
       if ("entregadoId" in r) return await this.terminar(r.entregadoId);
       this.inicio = r;
-      this.ajustarHora(r.ahora);
+      this.ajustarHora(r.ahora, t);
       for (const x of r.respuestas) this.respuestas.set(x.preguntaId, x);
       if (local?.inicio.intentoId === r.intentoId) this.sumarLocales(local);
       this.crudas = local?.inicio.intentoId === r.intentoId && local.inicio.version === r.version ? local.preguntas : await this.bajarContenido();
@@ -105,7 +106,8 @@ export class MotorExamen {
     return this.hora.servidor + Math.max(performance.now() - this.hora.marcha, Date.now() - this.hora.local);
   }
   restante() { return this.inicio ? Math.max(0, this.inicio.limite - this.ahora()) : 0; }
-  private ajustarHora(servidor: number) { this.hora = { servidor, local: Date.now(), marcha: performance.now() }; }
+  /** La hora del servidor llega con retraso: se le suma la mitad del viaje, hasta un segundo. */
+  private ajustarHora(servidor: number, desde: number) { this.hora = { servidor: servidor + Math.min(1000, (performance.now() - desde) / 2), local: Date.now(), marcha: performance.now() }; }
 
   private cambiar(id: string, c: Partial<Cambio>) {
     const antes = this.respuestas.get(id) ?? { preguntaId: id, opcion: null, marcada: false, tiempoMs: 0, secuencia: 0 };
@@ -168,6 +170,7 @@ export class MotorExamen {
     if (this.enviando || this.cerrado) return;
     this.enviando = true;
     clearTimeout(this.temporizador);
+    const t = performance.now();
     const lote = [...this.pendientes].slice(0, 300).map((id) => this.respuestas.get(id)!);
     try {
       const opciones = { method: this.entregando ? "POST" : "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ cambios: lote }) };
@@ -177,7 +180,7 @@ export class MotorExamen {
       }
       const r = await this.pedir<Guardado>(`/api/intentos/${this.inicio.intentoId}/respuestas`, opciones);
       this.fallos = 0;
-      this.ajustarHora(r.ahora);
+      this.ajustarHora(r.ahora, t);
       this.inicio.limite = r.limite;
       if (r.estado !== "abierto") return await this.terminar(this.inicio.intentoId);
       // Si cambió mientras viajaba, sigue pendiente.
@@ -216,6 +219,12 @@ export class MotorExamen {
     this.emitir({ fase: "entregado", destino: `/resultado/${intentoId}` });
   }
   cerrar() { this.cerrado = true; clearTimeout(this.temporizador); }
+  /** Deshace `cerrar` cuando la pantalla vuelve a montarse. */
+  reanudar() {
+    if (!this.cerrado || this.vista.fase === "entregado") return;
+    this.cerrado = false;
+    if (this.vista.fase === "rindiendo" || this.vista.fase === "entregando") this.programar(50);
+  }
 
   private async pedir<T>(url: string, o?: RequestInit): Promise<T> {
     let r: Response;

@@ -1,0 +1,22 @@
+.vacio { display: grid; gap: 20px; justify-items: start; padding-top: 4vh; }
+.vacio h1 { font-size: clamp(42px, 6.4vw, 88px); max-width: 11em; }
+.vacio p { font-size: 21px; max-width: 32em; }
+.tarjeta { display: grid; gap: 20px; width: 100%; max-width: 820px; margin: 0 auto; }
+.avance { display: flex; flex-wrap: wrap; gap: 8px; }
+.avance i { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--tinta); transition: background 0.3s; }
+.avance i[data-actual="true"] { border-color: var(--grafito); border-width: 6px; }
+.avance i[data-bien="true"] { background: var(--tinta); }
+.avance i[data-bien="false"] { border-color: var(--error); background: linear-gradient(135deg, var(--error) 41%, #fff 41% 59%, var(--error) 59%); }
+.tarjeta h1 { font-size: 27px; }
+.tarjeta small { font-family: var(--texto); font-size: 18px; font-weight: 500; letter-spacing: 0; color: #4c5c56; margin-left: 10px; }
+.enunciado { margin-top: 14px; }
+.opciones { display: grid; gap: 8px; margin: 22px 0 6px; }
+.opciones button { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; border: 0; background: none; color: inherit; border-radius: 16px; padding: 10px 16px 10px 10px; font-size: 19px; line-height: 1.4; min-height: 58px; cursor: pointer; transition: background 0.2s; }
+.opciones button:disabled { cursor: default; }
+.opciones button:not(:disabled):hover { background: var(--papel-claro); }
+.opciones button[data-correcta="true"] { background: var(--papel); font-weight: 600; }
+.opciones button[data-mal="true"] { background: #fbe0e3; }
+.opciones em { font-style: normal; font-weight: 700; margin-left: auto; }
+.burbuja { font-size: 38px; }
+.explicacion { margin-top: 16px; background: var(--papel-claro); border-radius: 16px; padding: 20px 24px; display: grid; gap: 10px; justify-items: start; }
+.explicacion p { line-height: 1.6; }

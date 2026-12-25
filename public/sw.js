@@ -12,6 +12,6 @@ self.addEventListener("fetch", (e) => {
   if (u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/api/imagenes/")) {
     e.respondWith(caches.match(e.request).then((c) => c ?? fetch(e.request)));
   } else if (e.request.mode === "navigate" && u.pathname.startsWith("/rendir/")) {
-    e.respondWith(fetch(e.request).catch(async () => (await caches.match(u.pathname)) ?? Response.error()));
+    e.respondWith(fetch(e.request).catch(async () => (await caches.match(u.pathname, { ignoreVary: true })) ?? Response.error()));
   }
 });
