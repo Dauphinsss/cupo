@@ -28,14 +28,14 @@ export function Corte() {
   const conSenal = t < CORTE || t >= VUELVE;
   const servidor = t < CORTE ? t : t < VUELVE ? CORTE - 1 : celular;
   const pendientes = celular - servidor;
-  const estado = t < CORTE ? "Con conexión" : t < VUELVE ? "Sin conexión" : "Volvió la señal";
+  const estado = t < CORTE ? "Con internet" : t < VUELVE ? "Sin internet" : "Volvió la señal";
 
   return (
     <section className={s.corte} id="alumnos" ref={ref}>
       <VideoFondo nombre="lampara-libros" className={s.corteVideo} descripcion="Un estudiante trabaja de noche con libros y una lámpara" />
       <div className={s.corteTexto}>
         <h2><span>Se corta internet.</span> <span>El examen sigue.</span></h2>
-        <p>Cada respuesta se guarda primero en el celular y se envía sola cuando vuelve la señal. El reloj lo lleva el servidor, igual para todos.</p>
+        <p>Cada respuesta se guarda primero en el celular y se envía sola cuando vuelve la señal. El reloj corre igual para todos.</p>
       </div>
       <div className={s.cable} data-senal={conSenal}>
         <Fila nombre="En su celular" cuenta={celular} />
@@ -44,7 +44,7 @@ export function Corte() {
           <strong>{estado}</strong>
           {pendientes > 0 && <span>{pendientes === 1 ? "1 por enviar" : `${pendientes} por enviar`}</span>}
         </div>
-        <Fila nombre="En el servidor" cuenta={servidor} tono="bien" escalon={t >= VUELVE} />
+        <Fila nombre="En el instituto" cuenta={servidor} tono="bien" escalon={t >= VUELVE} />
       </div>
     </section>
   );

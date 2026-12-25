@@ -26,6 +26,15 @@ describe("banco de preguntas", () => {
       });
   });
 
+  it("los decimales van con coma en opciones, enunciados y explicaciones", () => {
+    // «10.000» es un millar y está bien; «0.125», «4.5» y «3.1416» son decimales mal escritos.
+    const conPunto = /(?<!\d)0\.\d|\d\.\d{1,2}(?!\d)|\d\.\d{4,}/;
+    const mal = semillas.flatMap((p) => [p.enunciado, p.explicacion, ...p.opciones].filter((t) => conPunto.test(t)));
+    // Con el valor a la vista no hay duda, ni siquiera en casos como 1.125.
+    for (const p of semillas) p.valores?.forEach((v, i) => { if (!Number.isInteger(v) && /^[−-]?\d/.test(p.opciones[i]!) && !p.opciones[i]!.includes(",")) mal.push(`${p.opciones[i]} en «${p.enunciado}»`); });
+    expect(mal).toEqual([]);
+  });
+
   it("al mezclar conserva la correcta y no la deja siempre en el mismo lugar", () => {
     preguntasListas.forEach((q, i) => expect(q.opciones[q.correcta]!.texto).toBe(semillas[i]!.opciones[0]));
     for (const k of [0, 1, 2, 3]) expect(preguntasListas.filter((q) => q.correcta === k).length).toBeGreaterThan(semillas.length * 0.15);

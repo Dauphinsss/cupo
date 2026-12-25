@@ -24,7 +24,7 @@ export function Marca(inicial: { nombre: string; color: string }) {
       setMensaje(r.bien ? { mal: false, texto: "Cambios guardados." } : { mal: true, texto: r.error });
       if (r.bien) router.refresh();
     } catch {
-      setMensaje({ mal: true, texto: "No se pudo guardar. Revisa tu conexión e intenta otra vez." });
+      setMensaje({ mal: true, texto: "No se pudo guardar. Revisa tu internet e intenta otra vez." });
     }
   });
   return (
@@ -38,10 +38,10 @@ export function Marca(inicial: { nombre: string; color: string }) {
           </div>
           <div className="fila-botones">
             <input type="color" value={muestra} aria-label="Elegir otro color" onChange={(e) => { setColor(e.target.value); setMensaje(null); }} />
-            <label className="campo"><span className="solo-lector">Código del color</span><input value={color} maxLength={7} spellCheck={false} onChange={(e) => { setColor(e.target.value); setMensaje(null); }} /></label>
+            <label className="campo"><span className="solo-lector">Si tienes el código exacto de tu color</span><input value={color} maxLength={7} spellCheck={false} onChange={(e) => { setColor(e.target.value); setMensaje(null); }} /></label>
           </div>
         </fieldset>
-        {!legible && <p className="aviso ojo">{valido ? "Con ese color no se lee bien el nombre. Elige uno más oscuro o más claro." : "El color se escribe como #5b3fc4."}</p>}
+        {!legible && <p className="aviso ojo">{valido ? "Con ese color no se lee bien el nombre. Elige uno más oscuro o más claro." : "Ese código no está completo. Es como este: #5b3fc4."}</p>}
         {mensaje && <p className={`aviso ${mensaje.mal ? "mal" : ""}`} role={mensaje.mal ? "alert" : "status"}>{mensaje.texto}</p>}
         <div className="fila-botones"><button className="boton" disabled={espera || !legible}>{espera ? "Guardando" : "Guardar cambios"}</button></div>
       </form>

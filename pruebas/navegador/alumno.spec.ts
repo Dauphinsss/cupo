@@ -18,7 +18,7 @@ async function entrarComoInvitado(page: Page) {
   await expect(page).toHaveURL(/\/alumno$/);
 }
 
-const estado = (page: Page) => page.getByRole("status").filter({ hasText: /Guardad|Guardando|conexión/ });
+const estado = (page: Page) => page.getByRole("status").filter({ hasText: /Guardad|Guardando|internet/ });
 const opcion = (page: Page, letra: string) => page.getByRole("button", { name: `Opción ${letra}:` });
 const siguiente = (page: Page) => page.getByRole("button", { name: "Siguiente" });
 
@@ -51,17 +51,17 @@ test("rinde un simulacro con corte de internet, entrega y ve su resultado", asyn
   expect(await enServidor(page)).toBe(2);
 
   await context.setOffline(true);
-  await expect(estado(page)).toContainText("Sin conexión");
+  await expect(estado(page)).toContainText("Sin internet");
   for (const l of ["C", "D", "A"]) {
     await siguiente(page).click();
     await opcion(page, l).click();
   }
-  await expect(estado(page)).toHaveText(/Sin conexión, [3-9] por enviar/);
+  await expect(estado(page)).toHaveText(/Sin internet, [3-9] por enviar/);
 
   if (PRODUCCION) {
     await page.reload();
     await expect(page.getByRole("heading", { name: /Pregunta 1/ })).toBeVisible();
-    await expect(estado(page)).toHaveText(/Sin conexión, [3-9] por enviar/);
+    await expect(estado(page)).toHaveText(/Sin internet, [3-9] por enviar/);
   }
   if (isMobile) await expect(page.getByRole("button", { name: /Ver el mapa, 5 de 20/ })).toBeVisible();
   else await expect(page.getByRole("complementary", { name: "Mapa de preguntas" }).getByText("5 de 20 respondidas")).toBeVisible();
@@ -102,7 +102,7 @@ test("si entrega sin internet, el examen se entrega solo al volver", async ({ pa
   await abrirPractica(page);
   await opcion(page, "A").click();
   await context.setOffline(true);
-  await expect(estado(page)).toContainText("Sin conexión");
+  await expect(estado(page)).toContainText("Sin internet");
   await page.getByRole("button", { name: "Entregar", exact: true }).click();
   await page.getByRole("button", { name: "Entregar ahora" }).click();
   await expect(page.getByRole("heading", { name: "Tu examen espera la señal" })).toBeVisible();

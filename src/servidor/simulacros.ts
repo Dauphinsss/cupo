@@ -81,7 +81,7 @@ export async function crearSimulacro(db: Base, s: Sesion, d: z.output<typeof dat
     const pide = d.plan.find((x) => x.temaId === t.id)?.cantidad ?? 0;
     return pide > t.disponibles ? [`${m.nombre}, ${t.nombre}: ${pide - t.disponibles === 1 ? "falta 1" : `faltan ${pide - t.disponibles}`}`] : [];
   }));
-  if (faltan.length) throw new Fallo(422, `No alcanzan las preguntas activas. ${faltan.join(". ")}.`);
+  if (faltan.length) throw new Fallo(422, `No alcanzan las preguntas. ${faltan.join(". ")}.`);
 
   const activas = await db
     .select({ id: preguntas.id, temaId: preguntas.temaId })

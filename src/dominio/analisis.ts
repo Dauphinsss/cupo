@@ -44,7 +44,7 @@ function leer(n: number, dificultad: number, discriminacion: number, ventajaDeBa
 
 export const LECTURAS: Record<Lectura, { titulo: string; consejo: string }> = {
   "pocos-datos": { titulo: "Faltan datos", consejo: `Hacen falta al menos ${MINIMO_ENTREGAS} exámenes entregados.` },
-  revisar: { titulo: "Revisar la clave", consejo: "La aciertan más los de nota baja. Puede tener mal la respuesta o el enunciado." },
+  revisar: { titulo: "Revisar la respuesta", consejo: "La aciertan más los de nota baja. Puede tener mal la respuesta o el enunciado." },
   "no-separa": { titulo: "No separa", consejo: "La aciertan casi igual los de nota alta y los de nota baja." },
   "muy-facil": { titulo: "Muy fácil", consejo: "Casi todos la aciertan." },
   "muy-dificil": { titulo: "Muy difícil", consejo: "Casi nadie la acierta." },

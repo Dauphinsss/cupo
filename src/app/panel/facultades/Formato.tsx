@@ -21,7 +21,7 @@ export function Formato({ id, inicial, arbol }: { id: string | null; inicial: Da
       setMensaje({ mal: false, texto: "Formato guardado. Los simulacros ya creados no cambian." });
       router.refresh();
     } catch {
-      setMensaje({ mal: true, texto: "No se pudo guardar. Revisa tu conexión e intenta otra vez." });
+      setMensaje({ mal: true, texto: "No se pudo guardar. Revisa tu internet e intenta otra vez." });
     }
   });
   return (

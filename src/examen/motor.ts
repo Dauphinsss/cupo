@@ -66,7 +66,7 @@ export class MotorExamen {
       this.crudas = local?.inicio.intentoId === r.intentoId && local.inicio.version === r.version ? local.preguntas : await this.bajarContenido();
     } catch (e) {
       if (!(e instanceof SinRed) || !local) {
-        this.emitir({ fase: "error", error: e instanceof SinRed ? "No hay conexión. Para empezar el examen hace falta internet; después puedes seguir sin él." : (e as Error).message });
+        this.emitir({ fase: "error", error: e instanceof SinRed ? "No hay internet. Para empezar el examen hace falta internet; después puedes seguir sin él." : (e as Error).message });
         return;
       }
       // Recargó la página sin internet: sigue con lo que está en el dispositivo.
@@ -202,7 +202,7 @@ export class MotorExamen {
       this.programar(this.pendientes.size ? 300 : LATIDO_MS);
     } catch (e) {
       if (e instanceof Rechazo && e.estado < 500 && e.estado !== 429) {
-        this.emitir({ fase: "error", error: `${e.message} Tus respuestas siguen guardadas en este dispositivo.` });
+        this.emitir({ fase: "error", error: `${e.message} Tus respuestas siguen guardadas.` });
         return;
       }
       const espera = ESPERAS[Math.min(this.fallos, ESPERAS.length - 1)]!;
@@ -246,7 +246,7 @@ export class MotorExamen {
       throw new SinRed();
     }
     const d = await r.json().catch(() => null);
-    if (!r.ok) throw new Rechazo(r.status, d?.error ?? "El servidor no respondió bien.", d?.codigo);
+    if (!r.ok) throw new Rechazo(r.status, d?.error ?? "No pudimos abrirlo. Intenta otra vez en un momento.", d?.codigo);
     if (d === null) throw new SinRed();
     return d as T;
   }

@@ -37,7 +37,7 @@ export default async function PaginaAnalisis({ params, searchParams }: PageProps
           <dl>
             <div><dt>Acierto</dt><dd>De cada 100 alumnos, cuántos marcaron la correcta.</dd></div>
             <div><dt>Separación</dt><dd>Cuántos puntos más acierta el grupo de mejor nota que el de peor nota. Una buena pregunta pasa de 20.</dd></div>
-            <div><dt>Grupos</dt><dd>El 27 % de los alumnos con mejor nota y el 27 % con peor nota, sin contar la propia pregunta.</dd></div>
+            <div><dt>Grupos</dt><dd>De cada 100 alumnos, los 27 de mejor nota y los 27 de peor nota.</dd></div>
           </dl>
         </div>
         <Mapa puntos={preguntas.map((p) => ({ id: p.id, codigo: p.codigo, x: porciento(p.dificultad), y: porciento(p.discriminacion), lectura: p.lectura, titulo: LECTURAS[p.lectura].titulo }))} />

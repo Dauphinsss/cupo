@@ -36,7 +36,7 @@ export function Armado({ facultades, arbol, fechas }: { facultades: Facultad[]; 
       if (r.bien) router.push(`/panel/simulacros/${r.id}`);
       else setError(r.error);
     } catch {
-      setError("No se pudo crear. Revisa tu conexión e intenta otra vez.");
+      setError("No se pudo crear. Revisa tu internet e intenta otra vez.");
     }
   });
 

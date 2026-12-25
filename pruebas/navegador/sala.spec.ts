@@ -46,7 +46,7 @@ test("la sala muestra el avance de un alumno sin recargar", async ({ page, brows
   await probarComo(page, "docente");
   const id = await enlaceA(page, "Práctica corta de Medicina");
   await page.goto(`/panel/simulacros/${id}`);
-  await expect(page.getByText("En vivo, con la hora del servidor")).toBeVisible();
+  await expect(page.getByText("En vivo")).toBeVisible();
   const marca = await page.evaluate(() => { (window as unknown as { intacta: boolean }).intacta = true; return true; });
   expect(marca).toBe(true);
 
@@ -73,15 +73,15 @@ test("si se corta la conexión, la sala lo avisa y se pone al día al volver", a
   const canal = `**/api/simulacros/${id}/sala`;
   await page.clock.install();
   await page.goto(`/panel/simulacros/${id}`);
-  await expect(page.getByText("En vivo, con la hora del servidor")).toBeVisible();
+  await expect(page.getByText("En vivo")).toBeVisible();
   const a = await invitado(browser);
   const examen = await empezar(a.api, id);
   const fila = page.getByRole("listitem").filter({ hasText: a.apodo });
   await page.getByLabel("Buscar por nombre").fill(a.apodo);
   await expect(fila).toContainText("Rindiendo, 0 de");
 
-  const vivo = page.getByText("En vivo, con la hora del servidor");
-  const cortado = page.getByText("Se cortó la conexión");
+  const vivo = page.getByText("En vivo");
+  const cortado = page.getByText("Se fue el internet");
 
   // El equipo se queda sin red.
   await page.context().setOffline(true);
@@ -104,7 +104,7 @@ test("si se corta la conexión, la sala lo avisa y se pone al día al volver", a
   // La sesión termina mientras mira.
   await page.context().clearCookies();
   await page.clock.runFor(23_000);
-  await expect(page.getByText("Tu sesión terminó")).toBeVisible();
+  await expect(page.getByText("Pasó mucho tiempo")).toBeVisible();
   await a.contexto.close();
 });
 
@@ -128,7 +128,7 @@ test("el análisis encuentra las dos preguntas malas de los datos de ejemplo", a
   const id = await enlaceA(page, "Primer simulacro de Tecnología");
   await page.goto(`/panel/simulacros/${id}/analisis`);
   const primera = page.getByRole("article").first();
-  await expect(primera).toContainText("Revisar la clave");
+  await expect(primera).toContainText("Revisar la respuesta");
   await primera.getByText("Qué marcaron").click();
   await expect(primera.getByText("(correcta)")).toBeVisible();
   await sinFallas(page);

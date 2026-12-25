@@ -30,7 +30,7 @@ export function Importador() {
       else if (j.error) setError(j.error);
       else { setPrevia(j); setSoloMalas(false); setCuantas(PASO); }
     } catch {
-      setError("No se pudo leer el archivo. Revisa tu conexión y vuelve a elegirlo.");
+      setError("No se pudo leer el archivo. Revisa tu internet y vuelve a elegirlo.");
     } finally {
       setEspera(null);
       if (entrada.current) entrada.current.value = "";
@@ -54,7 +54,7 @@ export function Importador() {
         <input ref={entrada} type="file" accept=".xlsx,.csv,.txt" className="solo-lector" onChange={(e) => elegir(e.target.files?.[0])} />
         <span className={s.soltarFila} aria-hidden="true">{[..."ABCDE"].map((l) => <i key={l}>{l}</i>)}</span>
         <strong>{espera === "leyendo" ? "Revisando el archivo" : archivo ? archivo.name : "Elige un archivo o arrástralo aquí"}</strong>
-        <span>{archivo && !espera ? "Toca para elegir otro" : ".xlsx o .csv, hasta 2.000 preguntas"}</span>
+        <span>{archivo && !espera ? "Toca para elegir otro" : "Un archivo de Excel, hasta 2.000 preguntas"}</span>
       </label>
       {error && <p className="aviso mal" role="alert">{error}</p>}
       {hecho && (

@@ -59,7 +59,7 @@ export function Editor({ arbol, id, usos, activa, inicial }: { arbol: MateriaCon
         setListo("Cambios guardados.");
         router.refresh();
       } catch {
-        setError("No se pudo guardar. Revisa tu conexión e intenta otra vez.");
+        setError("No se pudo guardar. Revisa tu internet e intenta otra vez.");
       }
     });
 
@@ -97,7 +97,7 @@ export function Editor({ arbol, id, usos, activa, inicial }: { arbol: MateriaCon
             <input ref={archivoRef} type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby={`${grupo}-img`} className={s.archivo} onChange={(e) => elegirImagen(e.target.files?.[0])} />
             {foto && <button type="button" className="boton claro chico" onClick={quitarImagen}>Quitar imagen</button>}
           </div>
-          <small>PNG, JPG o WebP, hasta 2 MB. No es obligatoria.</small>
+          <small>Una foto o un dibujo de hasta 2 MB. No es obligatoria.</small>
         </div>
         <fieldset className={s.opciones}>
           <legend>Opciones. Marca el círculo de la correcta.</legend>

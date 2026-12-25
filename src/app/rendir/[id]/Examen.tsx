@@ -78,14 +78,14 @@ function Puerta({ titulo, cuantas, minutos, resta, unaVez, abre, cierra, ahora, 
         <li><strong>{resta > 0 ? `−${numero(resta)}` : "0"}</strong> por incorrecta</li>
       </ul>
       <div className={s.detalle}>
-        <p>El reloj lo lleva el servidor y no se detiene, aunque cierres la página.</p>
-        <p>Si se corta internet, sigue respondiendo. Tus respuestas se guardan en este dispositivo y se envían solas al volver la señal.</p>
+        <p>El reloj no se detiene, aunque cierres la página o cambies la hora de tu celular.</p>
+        <p>Si se corta internet, sigue respondiendo. Tus respuestas quedan guardadas y se envían solas cuando vuelve la señal.</p>
         {unaVez && <p>Este simulacro se rinde una sola vez.</p>}
         {cierra !== null && cierra - Math.max(abre, ahora) < minutos * 60_000 && <p className="aviso ojo">Cierra a las {horaDe(new Date(cierra))}, así que tendrás menos de {minutos} minutos.</p>}
       </div>
       {espera ? (
         <div className={s.cuenta}>
-          <p>Abre el {fechaLarga(new Date(abre))}. Empieza solo, no hace falta recargar.</p>
+          <p>Abre el {fechaLarga(new Date(abre))}. Empieza solo, no tienes que hacer nada.</p>
           <span className="cifra-grande" suppressHydrationWarning role="timer">{falta > 86_400_000 ? plural(Math.floor(falta / 86_400_000), "día", "días") : enReloj(falta)}</span>
         </div>
       ) : (
@@ -99,7 +99,7 @@ function Puerta({ titulo, cuantas, minutos, resta, unaVez, abre, cierra, ahora, 
 /* ---------- Durante el examen ---------- */
 
 const estadoTexto = (v: Vista) =>
-  v.conexion === "sin-conexion" ? (v.pendientes ? `Sin conexión, ${numero(v.pendientes)} por enviar` : "Sin conexión") : v.conexion === "guardando" ? "Guardando" : "Guardado";
+  v.conexion === "sin-conexion" ? (v.pendientes ? `Sin internet, ${numero(v.pendientes)} por enviar` : "Sin internet") : v.conexion === "guardando" ? "Guardando" : "Guardado";
 
 function Rindiendo({ motor }: { motor: MotorExamen }) {
   const v = useSyncExternalStore(motor.oir, motor.leer, motor.leer);
@@ -193,7 +193,7 @@ function Rindiendo({ motor }: { motor: MotorExamen }) {
         <h1>{v.conexion === "sin-conexion" ? "Tu examen espera la señal" : "Entregando tu examen"}</h1>
         <p role="status">
           {v.conexion === "sin-conexion"
-            ? "Está completo y guardado en este dispositivo. Se entrega solo apenas vuelva internet. Si cierras la página, ábrela de nuevo cuando tengas señal."
+            ? "Está completo y guardado. Se entrega solo apenas vuelva internet. Si cierras la página, ábrela de nuevo aquí mismo cuando tengas señal."
             : "Un momento, estamos calculando tu puntaje."}
         </p>
       </main>
@@ -260,7 +260,7 @@ function Rindiendo({ motor }: { motor: MotorExamen }) {
         <ul className={s.resumen}>
           <li>{respondidas === total ? "Respondiste todas las preguntas." : `Te ${total - respondidas === 1 ? "queda" : "quedan"} ${plural(total - respondidas, "pregunta vacía", "preguntas vacías")}.`}</li>
           {marcadas > 0 && <li>Tienes {plural(marcadas, "marcada", "marcadas")} para revisar.</li>}
-          {v.conexion === "sin-conexion" && <li>Ahora no hay conexión: se entregará apenas vuelva.</li>}
+          {v.conexion === "sin-conexion" && <li>Ahora no hay internet: se entregará apenas vuelva.</li>}
         </ul>
         <p>Después de entregar no se puede cambiar.</p>
         <div className="fila-botones">

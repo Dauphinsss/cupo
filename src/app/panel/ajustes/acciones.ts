@@ -10,7 +10,7 @@ import { contraste, MINIMO } from "./contraste";
 
 const datos = z.object({
   nombre: z.string().trim().min(3, "El nombre necesita al menos 3 letras.").max(60, "El nombre admite hasta 60 letras."),
-  color: z.string().toLowerCase().regex(/^#[0-9a-f]{6}$/, "El color se escribe como #5b3fc4.").refine((c) => contraste(c) >= MINIMO, "Con ese color no se lee bien el nombre. Elige uno más oscuro o más claro."),
+  color: z.string().toLowerCase().regex(/^#[0-9a-f]{6}$/, "Ese código no está completo. Es como este: #5b3fc4.").refine((c) => contraste(c) >= MINIMO, "Con ese color no se lee bien el nombre. Elige uno más oscuro o más claro."),
 });
 
 export async function guardar(d: { nombre: string; color: string }) {

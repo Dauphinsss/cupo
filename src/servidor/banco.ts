@@ -196,7 +196,7 @@ export function tipoDeImagen(b: Uint8Array): "image/png" | "image/jpeg" | "image
 export async function guardarImagen(db: Base, s: Sesion, bytes: Uint8Array) {
   if (bytes.length > PESO_MAXIMO) throw new Fallo(413, "La imagen pesa más de 2 MB.");
   const tipo = tipoDeImagen(bytes);
-  if (!tipo) throw new Fallo(415, "El archivo no es una imagen PNG, JPG o WebP.");
+  if (!tipo) throw new Fallo(415, "Ese archivo no es una imagen. Prueba con una foto JPG o PNG.");
   const [i] = await db.insert(imagenes).values({ institutoId: s.institutoId, tipo, bytes: Buffer.from(bytes) }).returning({ id: imagenes.id });
   return i!.id;
 }
@@ -212,7 +212,7 @@ export async function leerTabla(nombre: string, bytes: Uint8Array): Promise<unkn
   if (bytes.length > PESO_ARCHIVO) throw new Fallo(413, "El archivo pesa más de 5 MB.");
   const esZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
   if (/\.xls$/i.test(nombre) || (bytes[0] === 0xd0 && bytes[1] === 0xcf)) throw new Fallo(415, "Es un Excel antiguo (.xls). Guárdalo como .xlsx y vuelve a subirlo.");
-  if (!esZip && !/\.(csv|txt)$/i.test(nombre)) throw new Fallo(415, "Sube un archivo .xlsx o .csv.");
+  if (!esZip && !/\.(csv|txt)$/i.test(nombre)) throw new Fallo(415, "Ese archivo no es de Excel. Ábrelo en Excel, guárdalo y sube ese.");
   try {
     if (!esZip) return leerCsv(bytes);
     const hojas = await readXlsxFile(Buffer.from(bytes));

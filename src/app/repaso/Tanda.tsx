@@ -29,7 +29,7 @@ export function Tanda({ preguntas, adelantada }: { preguntas: PreguntaRepaso[]; 
       setAciertos((a) => [...a, r.acierto]);
     } catch (e) {
       setElegida(null);
-      setError(e instanceof Error && !/fetch/i.test(e.message) ? e.message : "No hay conexión. Prueba otra vez cuando vuelva.");
+      setError(e instanceof Error && !/fetch/i.test(e.message) ? e.message : "No hay internet. Prueba otra vez cuando vuelva.");
     }
   };
   useEffect(() => { if (fin) siguiente.current?.focus({ preventScroll: true }); }, [fin]);

@@ -10,7 +10,7 @@ import { exigir } from "@/servidor/sesion";
 
 export type Respuesta = { bien: boolean; mensaje: string } | null;
 
-const claveMala = (c: string) => (c.length < 8 ? "La clave debe tener al menos 8 caracteres." : c.length > 200 ? "La clave es demasiado larga." : null);
+const claveMala = (c: string) => (c.length < 8 ? "La clave debe tener al menos 8 letras o números." : c.length > 200 ? "La clave es demasiado larga." : null);
 
 export async function crearAlumno(_: Respuesta, datos: FormData): Promise<Respuesta> {
   const s = await exigir("docente");

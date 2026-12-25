@@ -58,10 +58,10 @@ export function Sala({ id, programado, abre, cierra }: { id: string; programado:
             <span className={s.salaHora} ref={reloj} suppressHydrationWarning>--:--:--</span>
             <p className={s.enlace} data-enlace={sala.enlace} role="status">
               <i />
-              {sala.enlace === "en-vivo" && "En vivo, con la hora del servidor"}
+              {sala.enlace === "en-vivo" && "En vivo"}
               {sala.enlace === "conectando" && "Conectando con la sala"}
-              {sala.enlace === "cortado" && "Se cortó la conexión. Lo que ves puede estar atrasado; se vuelve a conectar sola."}
-              {sala.enlace === "sin-permiso" && "Tu sesión terminó. Vuelve a entrar para seguir mirando."}
+              {sala.enlace === "cortado" && "Se fue el internet. Lo que ves puede estar atrasado. Se pone al día solo cuando vuelva."}
+              {sala.enlace === "sin-permiso" && "Pasó mucho tiempo. Vuelve a entrar para seguir mirando."}
             </p>
           </div>
           <div className={s.contadores} role="group" aria-label="Filtrar por estado">

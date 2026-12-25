@@ -13,7 +13,8 @@ export type Semilla = {
   figura?: string;
 };
 
-export const comoNumero = (n: number) => (Math.abs(n) >= 10000 ? n.toLocaleString("es-BO") : String(n)).replace(/^-/, "−").replace(/(\d)\.(\d{1,2})$/, "$1,$2");
+/** Coma para los decimales, como se escribe en Bolivia, y punto de millar desde 10.000. */
+export const comoNumero = (n: number) => (Math.abs(n) >= 10000 ? n.toLocaleString("es-BO") : String(n).replace(".", ",")).replace(/^-/, "−");
 
 export function materia(nombre: string) {
   const lista: Semilla[] = [];

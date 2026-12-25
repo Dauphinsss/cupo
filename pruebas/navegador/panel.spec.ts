@@ -95,7 +95,7 @@ test.describe("panel del docente", () => {
     await expect(page.getByText("El examen tendrá 100 preguntas.")).toBeVisible();
     await page.getByLabel(/^Ecología/).fill("150");
     await page.getByRole("button", { name: "Crear simulacro" }).click();
-    await expect(page.locator("form [role=alert]")).toHaveText(/^No alcanzan las preguntas activas\. Biología, Ecología: faltan \d+\.$/);
+    await expect(page.locator("form [role=alert]")).toHaveText(/^No alcanzan las preguntas\. Biología, Ecología: faltan \d+\.$/);
     await page.getByLabel(/^Ecología/).fill("2");
     await page.getByRole("button", { name: "Crear simulacro" }).click();
     await page.waitForURL(/\/panel\/simulacros\/[0-9a-f-]{36}$/);
@@ -120,10 +120,10 @@ test.describe("panel del docente", () => {
 
   test("ajustes no acepta un color que no se lee", async ({ page }) => {
     await page.goto("/panel/ajustes");
-    const antes = await page.getByLabel("Código del color").inputValue();
-    await page.getByLabel("Código del color").fill("#7f7f7f");
+    const antes = await page.getByLabel("Si tienes el código exacto de tu color").inputValue();
+    await page.getByLabel("Si tienes el código exacto de tu color").fill("#7f7f7f");
     await expect(page.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
-    await page.getByLabel("Código del color").fill(antes);
+    await page.getByLabel("Si tienes el código exacto de tu color").fill(antes);
     await page.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(page.getByText("Cambios guardados.")).toBeVisible();
   });
