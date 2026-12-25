@@ -32,7 +32,12 @@ test("en celular el dedo recorre toda la portada sin trabarse", async ({ page, i
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   let y = 0;
   for (let i = 0; i < 40 && y < total - 5; i++) {
-    await cdp.send("Input.synthesizeScrollGesture", { x: width / 2, y: height * 0.75, yDistance: -height * 0.6, speed: 4000, gestureSourceType: "touch" });
+    // Toque por toque: el gesto sintético de Chrome no mueve ni una página vacía.
+    const x = width / 2;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: height * 0.8 }] });
+    for (let k = 1; k <= 12; k++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: height * (0.8 - k * 0.055) }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(250);
     const ahora = await page.evaluate(() => scrollY);
     expect(ahora, `el dedo se trabó en ${y} de ${total}`).toBeGreaterThan(y);
     y = ahora;
