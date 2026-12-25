@@ -16,6 +16,7 @@ export function Armado({ facultades, arbol, fechas }: { facultades: Facultad[]; 
   const [modo, setModo] = useState<"programado" | "practica">("programado");
   const [cuando, setCuando] = useState(fechas);
   const [mezclar, setMezclar] = useState(true);
+  const [claveAlCerrar, setClaveAlCerrar] = useState(true);
   const [regla, setRegla] = useState(reglaDe(facultades[0]!));
   const [cantidades, setCantidades] = useState(aCantidades(facultades[0]!.plan));
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +32,7 @@ export function Armado({ facultades, arbol, fechas }: { facultades: Facultad[]; 
   const enviar = () => empezar(async () => {
     setError(null);
     try {
-      const r = await crear({ facultadId, titulo, modo, ...cuando, mezclar, ...regla, plan: aPlan(cantidades) });
+      const r = await crear({ facultadId, titulo, modo, ...cuando, mezclar, claveAlCerrar, ...regla, plan: aPlan(cantidades) });
       if (r.bien) router.push(`/panel/simulacros/${r.id}`);
       else setError(r.error);
     } catch {
@@ -59,6 +60,7 @@ export function Armado({ facultades, arbol, fechas }: { facultades: Facultad[]; 
         )}
         <CamposRegla valor={regla} alCambiar={(r) => setRegla((x) => ({ ...x, ...r }))} />
         <label className={s.casilla}><input type="checkbox" checked={mezclar} onChange={(e) => setMezclar(e.target.checked)} />Mezclar el orden de preguntas y opciones para cada alumno</label>
+        {modo === "programado" && <label className={s.casilla}><input type="checkbox" checked={claveAlCerrar} onChange={(e) => setClaveAlCerrar(e.target.checked)} />Mostrar las respuestas correctas recién cuando cierre, para que nadie las pase</label>}
       </div>
       <div className="bloque">
         <Plan arbol={arbol} valor={cantidades} alCambiar={(c) => { setCantidades(c); setError(null); }} />

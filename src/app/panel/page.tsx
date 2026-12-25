@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { conInstituto } from "@/db/cliente";
 import { preguntas, usuarios } from "@/db/esquema";
 import { numero } from "@/dominio/formato";
@@ -16,7 +16,7 @@ export default async function Inicio() {
   const d = await conInstituto(ses.institutoId, async (db) => {
     const sims = await resumenSimulacros(db);
     const [p] = await db.select({ n: count() }).from(preguntas).where(eq(preguntas.activa, true));
-    const [a] = await db.select({ n: count() }).from(usuarios).where(eq(usuarios.rol, "alumno"));
+    const [a] = await db.select({ n: count() }).from(usuarios).where(and(eq(usuarios.rol, "alumno"), eq(usuarios.invitado, false)));
     return { sims, preguntas: p!.n, alumnos: a!.n };
   });
   const de = (e: string) => d.sims.filter((x) => x.estado === e);

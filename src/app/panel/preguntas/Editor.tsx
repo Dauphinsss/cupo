@@ -146,7 +146,6 @@ function Vista({ d, foto }: { d: DatosPregunta; foto: string | null }) {
       <h2>Así la ve el alumno</h2>
       <div className="bloque">
         {d.enunciado ? <div className="enunciado-app" data-vista="enunciado" dangerouslySetInnerHTML={{ __html: html.enunciado }} /> : <p className="suave">Escribe el enunciado y aparece aquí.</p>}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         {foto && <img src={foto} alt="Imagen de la pregunta" className="figura" />}
         <ol className={s.vistaOpciones}>
           {html.opciones.map((o, i) => (
