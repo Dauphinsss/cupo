@@ -35,14 +35,17 @@ Para ver la sala en vivo con movimiento, usa el simulador de la sección [Desarr
 
 ![Examen en curso sin conexión](docs/capturas/examen.jpg)
 
+![Inicio del panel del instituto](docs/capturas/panel.jpg)
+
 ![Sala en vivo del instituto](docs/capturas/sala.jpg)
 
 ![Análisis de preguntas](docs/capturas/analisis.jpg)
 
 <p>
-  <img src="docs/capturas/celular-examen.jpg" width="32%" alt="El examen en un celular">
-  <img src="docs/capturas/celular-resultado.jpg" width="32%" alt="El resultado en un celular">
-  <img src="docs/capturas/celular-sala.jpg" width="32%" alt="La sala en vivo en un celular">
+  <img src="docs/capturas/celular-inicio.jpg" width="24%" alt="El inicio en un celular, con los días que faltan para el examen de Medicina">
+  <img src="docs/capturas/celular-examen.jpg" width="24%" alt="El examen en un celular">
+  <img src="docs/capturas/celular-resultado.jpg" width="24%" alt="El resultado en un celular, con la nota sobre 100">
+  <img src="docs/capturas/celular-sala.jpg" width="24%" alt="La sala en vivo en un celular">
 </p>
 
 ## Decisiones técnicas
@@ -86,7 +89,7 @@ El método completo está en [docs/carga.md](docs/carga.md). Se repite con `npm 
 | --- | --- | --- |
 | Unitarias | Puntaje, análisis, mezcla, repaso, importación, el examen con cortes simulados y el cálculo de cada pregunta numérica | 470 de 470 |
 | Integración, con PostgreSQL real | Que un instituto no pueda leer ni cambiar nada de otro en ninguna tabla, inicios repetidos, envíos viejos, entregas tardías, recalificación | 108 de 108 |
-| Navegador, contra la versión de Docker | Rendir con corte de internet y recarga sin señal, sala en vivo, importación, PDF, teclado, toque en celular y accesibilidad (WCAG AA con axe) | 43 pasan; 3 no aplican a ese tamaño de pantalla |
+| Navegador, contra la versión de Docker | Rendir con corte de internet y recarga sin señal, sala en vivo, importación, PDF, teclado, toque en celular y accesibilidad (WCAG AA con axe) | 46 pasan; 4 no aplican a ese tamaño de pantalla |
 
 Las pruebas de aislamiento recorren las tablas desde el catálogo de PostgreSQL: si alguien agrega una sin protección, fallan. La integración continua está en [ci.yml](.github/workflows/ci.yml).
 
